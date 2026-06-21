@@ -1,0 +1,43 @@
+`timescale 1ns/1ps
+
+module cpu_top(
+
+    input logic clk,
+    input logic rst
+
+);
+logic [31:0] pc;
+logic [31:0] instr;
+
+logic [4:0] rs1;
+logic [4:0] rs2;
+logic [4:0] rd;
+
+logic [31:0] imm;
+
+logic [31:0] rs1_data;
+logic [31:0] rs2_data;
+
+logic [31:0] alu_result;
+pc pc_inst(
+
+    .clk(clk),
+    .rst(rst),
+    .pc_out(pc)
+
+);
+imem imem_inst(
+
+    .addr(pc),
+    .instr(instr)
+
+);
+decoder decoder_inst(
+
+    .instr(instr),
+
+    .rs1(rs1),
+    .rs2(rs2),
+    .rd(rd)
+
+);
