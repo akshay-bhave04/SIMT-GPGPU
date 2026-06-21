@@ -1,0 +1,1098 @@
+==> rtl/cpu/alu.sv <==
+`timescale 1ns/1ps
+
+module alu(
+
+    input  logic [31:0] a,
+    input  logic [31:0] b,
+    input  logic [2:0]  op,
+
+    output logic [31:0] result
+);
+
+always_comb
+begin
+    case(op)
+
+        3'b000: result = a + b; // ADD
+        3'b001: result = a - b; // SUB
+        3'b010: result = a & b; // AND
+        3'b011: result = a | b; // OR
+        3'b100: result = a ^ b; // XOR
+
+        default: result = 32'd0;
+
+    endcase
+end
+
+endmodule
+
+==> rtl/cpu/control_unit.sv <==
+`timescale 1ns/1ps
+
+module control_unit(
+
+    input  logic [6:0] opcode,
+    input  logic [2:0] funct3,
+    input  logic [6:0] funct7,
+
+    output logic [2:0]  alu_op,
+    output logic        reg_write,
+    output logic        alu_src,
+    output logic	mem_read,
+    output logic	mem_write,
+    output logic	mem_to_reg       
+
+);
+
+always_comb
+begin
+
+    alu_op     = 3'b000;
+    reg_write  = 1'b0;
+    alu_src    = 1'b0;
+    mem_read   = 1'b0;
+    mem_write  = 1'b0;
+    mem_to_reg = 1'b0;
+
+    case(opcode)
+
+        // R-Type Instructions
+        7'b0110011:
+        begin
+
+            reg_write = 1'b1;
+            alu_src   = 1'b0; 
+
+            case(funct3)
+
+                3'b000:
+                begin
+                    if(funct7 == 7'b0100000)
+                        alu_op = 3'b001; // SUB
+                    else
+                        alu_op = 3'b000; // ADD
+                end
+
+                3'b111: alu_op = 3'b010; // AND
+                3'b110: alu_op = 3'b011; // OR
+                3'b100: alu_op = 3'b100; // XOR
+
+                default: alu_op = 3'b000;
+
+            endcase
+
+        end
+
+        // I-Type Arithmetic Instructions
+        7'b0010011:
+        begin
+
+            reg_write = 1'b1;
+            alu_src   = 1'b1;
+
+            case(funct3)
+
+                3'b000: alu_op = 3'b000; // ADDI
+                3'b111: alu_op = 3'b010; // ANDI
+                3'b110: alu_op = 3'b011; // ORI
+                3'b100: alu_op = 3'b100; // XORI
+
+                default: alu_op = 3'b000;
+
+            endcase
+
+        end
+
+        // LW
+
+	7'b0000011:
+	begin
+
+	    reg_write = 1'b1;
+	    alu_src   = 1'b1;
+	    mem_read  = 1'b1;
+	    mem_to_reg = 1'b1;
+	    alu_op = 3'b000;
+
+	end
+	
+	// SW
+
+	7'b0100011:
+	begin
+
+	    alu_src   = 1'b1;
+	    mem_write = 1'b1;
+	    alu_op = 3'b000;
+
+	end
+        default:
+        begin
+
+            alu_op    = 3'b000;
+            reg_write = 1'b0;
+            alu_src   = 1'b0;
+	    mem_read  = 1'b0;
+	    mem_write = 1'b0;
+	    mem_to_reg = 1'b0;
+
+        end
+
+    endcase
+
+end
+
+endmodule
+
+==> rtl/cpu/cpu_top.sv <==
+`timescale 1ns/1ps
+
+module cpu_top(
+
+    input logic clk,
+    input logic rst,
+
+    output logic [31:0] debug_pc,
+    output logic [31:0] debug_instr,
+    output logic [31:0] debug_alu_result,
+    output logic [4:0]  debug_rd,
+    output logic        debug_reg_write,
+    output logic [31:0] debug_x1,
+    output logic [31:0] debug_x2,
+    output logic [31:0] debug_x3
+
+
+);
+
+    // Fetch Signals
+    
+    logic [31:0] pc;
+    logic [31:0] instr;
+
+    // Decode Signals
+    
+    logic [6:0] opcode;
+    logic [2:0] funct3;
+    logic [6:0] funct7;
+
+    logic [4:0] rs1;
+    logic [4:0] rs2;
+    logic [4:0] rd;
+
+    logic [31:0] imm;
+
+    // Control Signals
+    
+    logic [2:0] alu_op;
+    logic       reg_write;
+    logic       alu_src;
+
+    // Register File Signals
+    
+    logic [31:0] rs1_data;
+    logic [31:0] rs2_data;
+    logic [31:0] x1_value;
+    logic [31:0] x2_value;
+    logic [31:0] x3_value;
+
+    // Execute Signals
+    
+
+    logic [31:0] alu_b;
+    logic [31:0] alu_result;
+
+    // Program Counter
+    
+    pc pc_inst(
+
+        .clk(clk),
+        .rst(rst),
+        .pc_out(pc)
+
+    );
+
+    // Instruction Memory
+
+    imem imem_inst(
+
+        .addr(pc),
+        .instr(instr)
+
+    );
+
+    // Instruction Decoder
+
+
+    decoder decoder_inst(
+
+        .instr(instr),
+
+        .opcode(opcode),
+        .funct3(funct3),
+        .funct7(funct7),
+
+        .rs1(rs1),
+        .rs2(rs2),
+        .rd(rd)
+
+    );
+
+    // Immediate Generator
+
+    imm_gen imm_gen_inst(
+
+        .instr(instr),
+        .imm(imm)
+
+    );
+
+    // Control Unit
+
+    control_unit control_unit_inst(
+
+        .opcode(opcode),
+        .funct3(funct3),
+        .funct7(funct7),
+
+        .alu_op(alu_op),
+        .reg_write(reg_write),
+        .alu_src(alu_src)
+
+    );
+
+    // Register File
+
+    regfile regfile_inst(
+
+        .clk(clk),
+
+        .rs1(rs1),
+        .rs2(rs2),
+        .rd(rd),
+
+        .rd_data(alu_result),
+        .we(reg_write),
+
+        .rs1_data(rs1_data),
+        .rs2_data(rs2_data),
+	.debug_x1(x1_value),
+        .debug_x2(x2_value),
+        .debug_x3(x3_value)
+
+    );
+
+    // ALU Operand Selection
+ 
+    assign alu_b = (alu_src) ? imm : rs2_data;
+
+ 
+    // ALU
+     alu alu_inst(
+
+        .a(rs1_data),
+        .b(alu_b),
+
+        .op(alu_op),
+
+        .result(alu_result)
+
+    );
+	assign debug_pc         = pc;
+	assign debug_instr      = instr;
+	assign debug_alu_result = alu_result;
+	assign debug_rd        = rd;
+	assign debug_reg_write = reg_write;
+	assign debug_x1 = x1_value;
+	assign debug_x2 = x2_value;
+	assign debug_x3 = x3_value;
+endmodule
+
+==> rtl/cpu/decoder.sv <==
+`timescale 1ns/1ps
+
+module decoder(
+
+    input  logic [31:0] instr,
+
+    output logic [6:0] opcode,
+    output logic [2:0] funct3,
+    output logic [6:0] funct7,
+
+    output logic [4:0] rs1,
+    output logic [4:0] rs2,
+    output logic [4:0] rd
+);
+
+assign opcode = instr[6:0];
+assign rd     = instr[11:7];
+assign funct3 = instr[14:12];
+assign rs1    = instr[19:15];
+assign rs2    = instr[24:20];
+assign funct7 = instr[31:25];
+
+endmodule
+
+==> rtl/cpu/dmem.sv <==
+`timescale 1ns/1ps
+
+module dmem(
+
+    input  logic        clk,
+
+    input  logic [31:0] addr,
+    input  logic [31:0] write_data,
+
+    input  logic        mem_write,
+
+    output logic [31:0] read_data
+);
+
+logic [31:0] mem [0:255];
+
+initial begin
+    integer i;
+
+    for(i = 0; i < 256; i = i + 1)
+        mem[i] = 32'd0;
+
+    // Example data
+    mem[0] = 32'd100;
+    mem[1] = 32'd200;
+end
+
+// Read Port
+
+assign read_data = mem[addr[9:2]];
+
+// Write Port
+
+always_ff @(posedge clk)
+begin
+    if(mem_write)
+        mem[addr[9:2]] <= write_data;
+end
+
+endmodule
+
+==> rtl/cpu/imem.sv <==
+`timescale 1ns/1ps
+
+module imem(
+
+    input  logic [31:0] addr,
+    output logic [31:0] instr
+);
+
+logic [31:0] mem [0:255];
+
+initial begin
+
+    // addi x1,x0,10
+    mem[0] = 32'h00A00093;
+
+    // addi x2,x0,20
+    mem[1] = 32'h01400113;
+
+    // add x3,x1,x2
+    mem[2] = 32'h002081B3;
+
+end
+
+assign instr = mem[addr[9:2]];
+
+endmodule
+
+==> rtl/cpu/imm_gen.sv <==
+`timescale 1ns/1ps
+
+module imm_gen(
+
+    input  logic [31:0] instr,
+
+    output logic [31:0] imm
+);
+
+always_comb
+begin
+    imm = {{20{instr[31]}}, instr[31:20]};
+end
+
+endmodule
+
+==> rtl/cpu/pc.sv <==
+`timescale 1ns/1ps
+
+module pc(
+
+    input  logic clk,
+    input  logic rst,
+
+    output logic [31:0] pc_out
+);
+
+always_ff @(posedge clk)
+begin
+    if (rst)
+        pc_out <= 32'd0;
+    else
+        pc_out <= pc_out + 32'd4;
+end
+
+endmodule
+
+==> rtl/cpu/regfile.sv <==
+`timescale 1ns/1ps
+
+module regfile(
+
+    input  logic        clk,
+
+    input  logic [4:0]  rs1,
+    input  logic [4:0]  rs2,
+    input  logic [4:0]  rd,
+
+    input  logic [31:0] rd_data,
+    input  logic        we,
+
+    output logic [31:0] rs1_data,
+    output logic [31:0] rs2_data,
+    
+    output logic [31:0] debug_x1,
+    output logic [31:0] debug_x2,
+    output logic [31:0] debug_x3
+);
+
+logic [31:0] regs [31:0];
+
+initial begin
+    integer i;
+    for(i=0;i<32;i=i+1)
+        regs[i] = 32'd0;
+end
+
+assign rs1_data = (rs1 == 0) ? 32'd0 : regs[rs1];
+assign rs2_data = (rs2 == 0) ? 32'd0 : regs[rs2];
+
+always_ff @(posedge clk)
+begin
+    if (we && rd != 0)
+        regs[rd] <= rd_data;
+end
+assign debug_x1 = regs[1];
+assign debug_x2 = regs[2];
+assign debug_x3 = regs[3];
+endmodule
+
+==> tests/cpu/alu_tb.cpp <==
+#include "Valu.h"
+#include "verilated.h"
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Valu* dut = new Valu;
+
+    dut->a = 10;
+    dut->b = 3;
+
+    // ADD
+    dut->op = 0;
+    dut->eval();
+    if(dut->result != 13) return 1;
+
+    // SUB
+    dut->op = 1;
+    dut->eval();
+    if(dut->result != 7) return 1;
+
+    // AND
+    dut->op = 2;
+    dut->eval();
+    if(dut->result != (10 & 3)) return 1;
+
+    // OR
+    dut->op = 3;
+    dut->eval();
+    if(dut->result != (10 | 3)) return 1;
+
+    // XOR
+    dut->op = 4;
+    dut->eval();
+    if(dut->result != (10 ^ 3)) return 1;
+
+    printf("PASS: ALU\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/control_unit_tb.cpp <==
+#include "Vcontrol_unit.h"
+#include "verilated.h"
+
+#include <cstdio>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vcontrol_unit* dut = new Vcontrol_unit;
+
+    // -------------------------
+    // ADD
+    // -------------------------
+
+    dut->opcode = 0b0110011;
+    dut->funct3 = 0b000;
+    dut->funct7 = 0b0000000;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b000)
+    {
+        printf("FAIL: ADD alu_op\n");
+        return 1;
+    }
+
+    if(dut->reg_write != 1)
+    {
+        printf("FAIL: ADD reg_write\n");
+        return 1;
+    }
+
+    if(dut->alu_src != 0)
+    {
+        printf("FAIL: ADD alu_src\n");
+        return 1;
+    }
+
+    // -------------------------
+    // SUB
+    // -------------------------
+
+    dut->opcode = 0b0110011;
+    dut->funct3 = 0b000;
+    dut->funct7 = 0b0100000;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b001)
+    {
+        printf("FAIL: SUB alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // AND
+    // -------------------------
+
+    dut->opcode = 0b0110011;
+    dut->funct3 = 0b111;
+    dut->funct7 = 0;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b010)
+    {
+        printf("FAIL: AND alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // OR
+    // -------------------------
+
+    dut->opcode = 0b0110011;
+    dut->funct3 = 0b110;
+    dut->funct7 = 0;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b011)
+    {
+        printf("FAIL: OR alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // XOR
+    // -------------------------
+
+    dut->opcode = 0b0110011;
+    dut->funct3 = 0b100;
+    dut->funct7 = 0;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b100)
+    {
+        printf("FAIL: XOR alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // ADDI
+    // -------------------------
+
+    dut->opcode = 0b0010011;
+    dut->funct3 = 0b000;
+    dut->funct7 = 0;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b000)
+    {
+        printf("FAIL: ADDI alu_op\n");
+        return 1;
+    }
+
+    if(dut->alu_src != 1)
+    {
+        printf("FAIL: ADDI alu_src\n");
+        return 1;
+    }
+
+    // -------------------------
+    // ANDI
+    // -------------------------
+
+    dut->opcode = 0b0010011;
+    dut->funct3 = 0b111;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b010)
+    {
+        printf("FAIL: ANDI alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // ORI
+    // -------------------------
+
+    dut->opcode = 0b0010011;
+    dut->funct3 = 0b110;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b011)
+    {
+        printf("FAIL: ORI alu_op\n");
+        return 1;
+    }
+
+    // -------------------------
+    // XORI
+    // -------------------------
+
+    dut->opcode = 0b0010011;
+    dut->funct3 = 0b100;
+
+    dut->eval();
+
+    if(dut->alu_op != 0b100)
+    {
+        printf("FAIL: XORI alu_op\n");
+        return 1;
+    }
+
+    printf("PASS: Control Unit\n");
+
+    delete dut;
+
+    return 0;
+}
+
+==> tests/cpu/cpu_top_tb.cpp <==
+#include "Vcpu_top.h"
+#include "verilated.h"
+
+#include <iostream>
+#include <iomanip>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vcpu_top* dut = new Vcpu_top;
+
+    //--------------------------------------------------
+    // Reset Sequence
+    //--------------------------------------------------
+
+    dut->clk = 0;
+    dut->rst = 1;
+    dut->eval();
+
+    dut->clk = 1;
+    dut->eval();
+
+    dut->clk = 0;
+    dut->rst = 0;
+    dut->eval();
+
+    //--------------------------------------------------
+    // Run CPU
+    //--------------------------------------------------
+
+    for(int cycle = 0; cycle < 8; cycle++)
+    {
+        dut->clk = 1;
+        dut->eval();
+
+        std::cout
+            << "Cycle " << cycle
+
+            << "  PC=0x"
+            << std::hex
+            << std::setw(8)
+            << std::setfill('0')
+            << dut->debug_pc
+
+            << "  INSTR=0x"
+            << std::setw(8)
+            << dut->debug_instr
+
+            << "  RD=x"
+            << std::dec
+            << (int)dut->debug_rd
+
+            << "  WE="
+            << (int)dut->debug_reg_write
+
+            << "  ALU="
+            << dut->debug_alu_result
+
+            << "  X1="
+            << dut->debug_x1
+
+            << "  X2="
+            << dut->debug_x2
+
+            << "  X3="
+            << dut->debug_x3
+
+            << std::endl;
+
+        dut->clk = 0;
+        dut->eval();
+    }
+
+    //--------------------------------------------------
+    // Final Check
+    //--------------------------------------------------
+
+    std::cout << "\nFinal Register State\n";
+    std::cout << "X1 = " << dut->debug_x1 << std::endl;
+    std::cout << "X2 = " << dut->debug_x2 << std::endl;
+    std::cout << "X3 = " << dut->debug_x3 << std::endl;
+
+    if(dut->debug_x1 == 10 &&
+       dut->debug_x2 == 20 &&
+       dut->debug_x3 == 30)
+    {
+        std::cout << "\nPASS: CPU Program Executed Correctly\n";
+    }
+    else
+    {
+        std::cout << "\nFAIL: Incorrect Register Values\n";
+    }
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/decoder_tb.cpp <==
+#include "Vdecoder.h"
+#include "verilated.h"
+#include <cstdio>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vdecoder* dut = new Vdecoder;
+
+    // add x5,x1,x2
+    dut->instr = 0x002082B3;
+    dut->eval();
+
+    if(dut->opcode != 0x33)
+        return 1;
+
+    if(dut->rd != 5)
+        return 1;
+
+    if(dut->rs1 != 1)
+        return 1;
+
+    if(dut->rs2 != 2)
+        return 1;
+
+    if(dut->funct3 != 0)
+        return 1;
+
+    if(dut->funct7 != 0)
+        return 1;
+
+    printf("PASS: Decoder\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/dmem_tb.cpp <==
+#include "Vdmem.h"
+#include "verilated.h"
+
+#include <cstdio>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vdmem* dut = new Vdmem;
+
+    //--------------------------------------------------
+    // Read Test
+    //--------------------------------------------------
+
+    dut->addr = 0;
+    dut->eval();
+
+    if(dut->read_data != 100)
+    {
+        printf("FAIL: Read mem[0]\n");
+        return 1;
+    }
+
+    //--------------------------------------------------
+    // Write Test
+    //--------------------------------------------------
+
+    dut->clk = 0;
+    dut->addr = 8;
+    dut->write_data = 123;
+    dut->mem_write = 1;
+
+    dut->clk = 1;
+    dut->eval();
+
+    dut->clk = 0;
+    dut->eval();
+
+    //--------------------------------------------------
+    // Verify Write
+    //--------------------------------------------------
+
+    dut->mem_write = 0;
+    dut->addr = 8;
+
+    dut->eval();
+
+    if(dut->read_data != 123)
+    {
+        printf("FAIL: Write mem[2]\n");
+        return 1;
+    }
+
+    printf("PASS: Data Memory\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/imem_tb.cpp <==
+#include "Vimem.h"
+#include "verilated.h"
+#include <cstdio>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vimem* dut = new Vimem;
+
+    dut->addr = 0;
+    dut->eval();
+
+    if(dut->instr != 0x002082B3)
+    {
+        printf("FAIL: instr0\n");
+        return 1;
+    }
+
+    dut->addr = 4;
+    dut->eval();
+
+    if(dut->instr != 0x00A00313)
+    {
+        printf("FAIL: instr1\n");
+        return 1;
+    }
+
+    printf("PASS: Instruction Memory\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/imm_gen_tb.cpp <==
+#include "Vimm_gen.h"
+#include "verilated.h"
+#include <cstdio>
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vimm_gen* dut = new Vimm_gen;
+
+    // addi x1,x0,123
+    // immediate = 123 = 0x7B
+
+    dut->instr = (123 << 20);
+
+    dut->eval();
+
+    if(dut->imm != 123)
+    {
+        printf("FAIL: positive immediate\n");
+        return 1;
+    }
+
+    // immediate = -1
+
+    dut->instr = (0xFFF << 20);
+
+    dut->eval();
+
+    if((int32_t)dut->imm != -1)
+    {
+        printf("FAIL: negative immediate\n");
+        return 1;
+    }
+
+    printf("PASS: Immediate Generator\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/pc_tb.cpp <==
+#include "Vpc.h"
+#include "verilated.h"
+#include <cstdio>
+
+static void tick(Vpc* dut)
+{
+    dut->clk = 0;
+    dut->eval();
+
+    dut->clk = 1;
+    dut->eval();
+}
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vpc* dut = new Vpc;
+
+    dut->rst = 1;
+    tick(dut);
+
+    if(dut->pc_out != 0)
+    {
+        printf("FAIL: reset\n");
+        return 1;
+    }
+
+    dut->rst = 0;
+
+    tick(dut);
+    if(dut->pc_out != 4) return 1;
+
+    tick(dut);
+    if(dut->pc_out != 8) return 1;
+
+    tick(dut);
+    if(dut->pc_out != 12) return 1;
+
+    printf("PASS: Program Counter\n");
+
+    delete dut;
+    return 0;
+}
+
+==> tests/cpu/regfile_tb.cpp <==
+#include "Vregfile.h"
+#include "verilated.h"
+
+static void tick(Vregfile* dut)
+{
+    dut->clk = 0;
+    dut->eval();
+
+    dut->clk = 1;
+    dut->eval();
+}
+
+int main(int argc, char** argv)
+{
+    Verilated::commandArgs(argc, argv);
+
+    Vregfile* dut = new Vregfile;
+
+    // Write x1
+    dut->we = 1;
+    dut->rd = 1;
+    dut->rd_data = 0x12345678;
+    tick(dut);
+
+    dut->rs1 = 1;
+    dut->eval();
+
+    if (dut->rs1_data != 0x12345678)
+    {
+        printf("FAIL: x1 incorrect\n");
+        return 1;
+    }
+
+    // Write x31
+    dut->rd = 31;
+    dut->rd_data = 0xDEADBEEF;
+    tick(dut);
+
+    dut->rs1 = 31;
+    dut->eval();
+
+    if (dut->rs1_data != 0xDEADBEEF)
+    {
+        printf("FAIL: x31 incorrect\n");
+        return 1;
+    }
+
+    // Attempt write x0
+    dut->rd = 0;
+    dut->rd_data = 0xFFFFFFFF;
+    tick(dut);
+
+    dut->rs1 = 0;
+    dut->eval();
+
+    if (dut->rs1_data != 0)
+    {
+        printf("FAIL: x0 modified\n");
+        return 1;
+    }
+
+    printf("PASS: Register File\n");
+
+    delete dut;
+
+    return 0;
+}
