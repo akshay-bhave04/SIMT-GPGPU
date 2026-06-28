@@ -1,0 +1,10 @@
+read_verilog -sv rtl/gpu/vector_decoder.sv
+
+hierarchy -top vector_decoder
+
+proc
+opt
+
+stat
+
+write_verilog reports/vector_decoder_netlist.v

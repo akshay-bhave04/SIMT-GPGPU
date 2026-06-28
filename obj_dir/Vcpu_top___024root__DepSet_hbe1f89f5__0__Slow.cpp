@@ -29,10 +29,19 @@ VL_ATTR_COLD void Vcpu_top___024root___eval_initial__TOP(Vcpu_top___024root* vlS
     Vcpu_top__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vcpu_top___024root___eval_initial__TOP\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
+    // Init
+    IData/*31:0*/ cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i;
+    cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i = 0;
     // Body
+    VL_WRITEF_NX("IMEM: TEST_PHASE1A_TRACE loaded\n",0);
     vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[0U] = 0xa00093U;
     vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[1U] = 0x1400113U;
     vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[2U] = 0x2081b3U;
+    vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[3U] = 0x401181b3U;
+    vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[4U] = 0x20c1b3U;
+    vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[5U] = 0x20e1b3U;
+    vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[6U] = 0x20f1b3U;
+    vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem[7U] = 0x22081b3U;
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[0U] = 0U;
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[1U] = 0U;
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[2U] = 0U;
@@ -65,6 +74,15 @@ VL_ATTR_COLD void Vcpu_top___024root___eval_initial__TOP(Vcpu_top___024root* vlS
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[0x1dU] = 0U;
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[0x1eU] = 0U;
     vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs[0x1fU] = 0U;
+    cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i = 0U;
+    while (VL_GTS_III(32, 0x100U, cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i)) {
+        vlSelfRef.cpu_top__DOT__dmem_inst__DOT__mem[(0xffU 
+                                                     & cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i)] = 0U;
+        cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i 
+            = ((IData)(1U) + cpu_top__DOT__dmem_inst__DOT__unnamedblk1__DOT__i);
+    }
+    vlSelfRef.cpu_top__DOT__dmem_inst__DOT__mem[0U] = 0x64U;
+    vlSelfRef.cpu_top__DOT__dmem_inst__DOT__mem[1U] = 0xc8U;
 }
 
 VL_ATTR_COLD void Vcpu_top___024root___eval_final(Vcpu_top___024root* vlSelf) {
@@ -142,22 +160,34 @@ VL_ATTR_COLD void Vcpu_top___024root___stl_sequent__TOP__0(Vcpu_top___024root* v
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vcpu_top___024root___stl_sequent__TOP__0\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Init
+    IData/*31:0*/ cpu_top__DOT__instr;
+    cpu_top__DOT__instr = 0;
     CData/*6:0*/ cpu_top__DOT__opcode;
     cpu_top__DOT__opcode = 0;
     CData/*2:0*/ cpu_top__DOT__funct3;
     cpu_top__DOT__funct3 = 0;
+    CData/*6:0*/ cpu_top__DOT__funct7;
+    cpu_top__DOT__funct7 = 0;
     CData/*4:0*/ cpu_top__DOT__rs1;
     cpu_top__DOT__rs1 = 0;
     CData/*4:0*/ cpu_top__DOT__rs2;
     cpu_top__DOT__rs2 = 0;
-    CData/*2:0*/ cpu_top__DOT__alu_op;
+    IData/*31:0*/ cpu_top__DOT__imm;
+    cpu_top__DOT__imm = 0;
+    CData/*3:0*/ cpu_top__DOT__alu_op;
     cpu_top__DOT__alu_op = 0;
     CData/*0:0*/ cpu_top__DOT__alu_src;
     cpu_top__DOT__alu_src = 0;
+    CData/*0:0*/ cpu_top__DOT__branch;
+    cpu_top__DOT__branch = 0;
     IData/*31:0*/ cpu_top__DOT__rs1_data;
     cpu_top__DOT__rs1_data = 0;
     IData/*31:0*/ cpu_top__DOT__alu_b;
     cpu_top__DOT__alu_b = 0;
+    IData/*31:0*/ cpu_top__DOT____VdfgRegularize_hff2ff239_0_1;
+    cpu_top__DOT____VdfgRegularize_hff2ff239_0_1 = 0;
+    QData/*63:0*/ cpu_top__DOT__alu_inst__DOT__mul_ss;
+    cpu_top__DOT__alu_inst__DOT__mul_ss = 0;
     // Body
     vlSelfRef.debug_pc = vlSelfRef.cpu_top__DOT__pc;
     vlSelfRef.debug_x1 = vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs
@@ -172,98 +202,537 @@ VL_ATTR_COLD void Vcpu_top___024root___stl_sequent__TOP__0(Vcpu_top___024root* v
                                    [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
                                               >> 2U))] 
                                    >> 7U));
-    cpu_top__DOT__rs1 = (0x1fU & (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
-                                  [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
-                                             >> 2U))] 
-                                  >> 0xfU));
+    cpu_top__DOT__funct7 = (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
+                            [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
+                                       >> 2U))] >> 0x19U);
     cpu_top__DOT__funct3 = (7U & (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
                                   [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
                                              >> 2U))] 
                                   >> 0xcU));
+    cpu_top__DOT__rs1 = (0x1fU & (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
+                                  [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
+                                             >> 2U))] 
+                                  >> 0xfU));
     cpu_top__DOT__rs2 = (0x1fU & (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
                                   [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
                                              >> 2U))] 
                                   >> 0x14U));
+    cpu_top__DOT__instr = vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
+        [(0xffU & (vlSelfRef.cpu_top__DOT__pc >> 2U))];
     cpu_top__DOT__opcode = (0x7fU & vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
                             [(0xffU & (vlSelfRef.cpu_top__DOT__pc 
                                        >> 2U))]);
     cpu_top__DOT__rs1_data = ((0U == (IData)(cpu_top__DOT__rs1))
                                ? 0U : vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs
                               [cpu_top__DOT__rs1]);
-    vlSelfRef.cpu_top__DOT__reg_write = ((0x33U == (IData)(cpu_top__DOT__opcode)) 
-                                         || (0x13U 
-                                             == (IData)(cpu_top__DOT__opcode)));
-    cpu_top__DOT__alu_op = ((0x33U == (IData)(cpu_top__DOT__opcode))
-                             ? ((4U & (IData)(cpu_top__DOT__funct3))
-                                 ? ((2U & (IData)(cpu_top__DOT__funct3))
-                                     ? ((1U & (IData)(cpu_top__DOT__funct3))
-                                         ? 2U : 3U)
-                                     : ((1U & (IData)(cpu_top__DOT__funct3))
-                                         ? 0U : 4U))
-                                 : ((2U & (IData)(cpu_top__DOT__funct3))
-                                     ? 0U : ((1U & (IData)(cpu_top__DOT__funct3))
-                                              ? 0U : 
-                                             ((0x20U 
-                                               == (
-                                                   vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
-                                                   [
-                                                   (0xffU 
-                                                    & (vlSelfRef.cpu_top__DOT__pc 
-                                                       >> 2U))] 
-                                                   >> 0x19U))
-                                               ? 1U
-                                               : 0U))))
-                             : ((0x13U == (IData)(cpu_top__DOT__opcode))
-                                 ? ((4U & (IData)(cpu_top__DOT__funct3))
-                                     ? ((2U & (IData)(cpu_top__DOT__funct3))
-                                         ? ((1U & (IData)(cpu_top__DOT__funct3))
-                                             ? 2U : 3U)
-                                         : ((1U & (IData)(cpu_top__DOT__funct3))
-                                             ? 0U : 4U))
-                                     : 0U) : 0U));
-    cpu_top__DOT__alu_src = ((0x33U != (IData)(cpu_top__DOT__opcode)) 
-                             && (0x13U == (IData)(cpu_top__DOT__opcode)));
+    vlSelfRef.cpu_top__DOT__rs2_data = ((0U == (IData)(cpu_top__DOT__rs2))
+                                         ? 0U : vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs
+                                        [cpu_top__DOT__rs2]);
+    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+    vlSelfRef.cpu_top__DOT__reg_write = 0U;
+    cpu_top__DOT__branch = 0U;
+    vlSelfRef.cpu_top__DOT__jump = 0U;
+    cpu_top__DOT__alu_op = 0U;
+    cpu_top__DOT__alu_src = 0U;
+    if ((0x40U & (IData)(cpu_top__DOT__opcode))) {
+        if ((0x20U & (IData)(cpu_top__DOT__opcode))) {
+            if ((0x10U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+                cpu_top__DOT__alu_src = 0U;
+                cpu_top__DOT__imm = 0U;
+            } else if ((8U & (IData)(cpu_top__DOT__opcode))) {
+                if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                    if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                        if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                            vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                            vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                            cpu_top__DOT__branch = 0U;
+                            cpu_top__DOT__alu_op = 0U;
+                            cpu_top__DOT__alu_src = 0U;
+                        }
+                        cpu_top__DOT__imm = ((1U & (IData)(cpu_top__DOT__opcode))
+                                              ? (((
+                                                   (- (IData)(
+                                                              (cpu_top__DOT__instr 
+                                                               >> 0x1fU))) 
+                                                   << 0x15U) 
+                                                  | (0x100000U 
+                                                     & (cpu_top__DOT__instr 
+                                                        >> 0xbU))) 
+                                                 | (((0xff000U 
+                                                      & cpu_top__DOT__instr) 
+                                                     | (0x800U 
+                                                        & (cpu_top__DOT__instr 
+                                                           >> 9U))) 
+                                                    | (0x7feU 
+                                                       & (cpu_top__DOT__instr 
+                                                          >> 0x14U))))
+                                              : 0U);
+                    } else {
+                        vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                        vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                        cpu_top__DOT__branch = 0U;
+                        cpu_top__DOT__alu_op = 0U;
+                        cpu_top__DOT__alu_src = 0U;
+                        cpu_top__DOT__imm = 0U;
+                    }
+                } else {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    cpu_top__DOT__branch = 0U;
+                    cpu_top__DOT__alu_op = 0U;
+                    cpu_top__DOT__alu_src = 0U;
+                    cpu_top__DOT__imm = 0U;
+                }
+                vlSelfRef.cpu_top__DOT__jump = ((1U 
+                                                 & ((IData)(cpu_top__DOT__opcode) 
+                                                    >> 2U)) 
+                                                && ((1U 
+                                                     & ((IData)(cpu_top__DOT__opcode) 
+                                                        >> 1U)) 
+                                                    && (1U 
+                                                        & (IData)(cpu_top__DOT__opcode))));
+            } else {
+                if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                    cpu_top__DOT__alu_op = 0U;
+                    cpu_top__DOT__imm = 0U;
+                } else if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                    if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                        vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                        vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                        vlSelfRef.cpu_top__DOT__jump = 0U;
+                        cpu_top__DOT__alu_op = 0U;
+                    }
+                    cpu_top__DOT__imm = ((1U & (IData)(cpu_top__DOT__opcode))
+                                          ? (((- (IData)(
+                                                         (cpu_top__DOT__instr 
+                                                          >> 0x1fU))) 
+                                              << 0xdU) 
+                                             | (((0x1000U 
+                                                  & (cpu_top__DOT__instr 
+                                                     >> 0x13U)) 
+                                                 | (0x800U 
+                                                    & (cpu_top__DOT__instr 
+                                                       << 4U))) 
+                                                | ((0x7e0U 
+                                                    & (cpu_top__DOT__instr 
+                                                       >> 0x14U)) 
+                                                   | (0x1eU 
+                                                      & (cpu_top__DOT__instr 
+                                                         >> 7U)))))
+                                          : 0U);
+                } else {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                    cpu_top__DOT__alu_op = 0U;
+                    cpu_top__DOT__imm = 0U;
+                }
+                cpu_top__DOT__branch = ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                                  >> 2U))) 
+                                        && ((1U & ((IData)(cpu_top__DOT__opcode) 
+                                                   >> 1U)) 
+                                            && (1U 
+                                                & (IData)(cpu_top__DOT__opcode))));
+                cpu_top__DOT__alu_src = 0U;
+            }
+        } else {
+            vlSelfRef.cpu_top__DOT__mem_write = 0U;
+            vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+            cpu_top__DOT__branch = 0U;
+            vlSelfRef.cpu_top__DOT__jump = 0U;
+            cpu_top__DOT__alu_op = 0U;
+            cpu_top__DOT__alu_src = 0U;
+            cpu_top__DOT__imm = 0U;
+        }
+        vlSelfRef.cpu_top__DOT__reg_write = ((1U & 
+                                              ((IData)(cpu_top__DOT__opcode) 
+                                               >> 5U)) 
+                                             && ((1U 
+                                                  & (~ 
+                                                     ((IData)(cpu_top__DOT__opcode) 
+                                                      >> 4U))) 
+                                                 && ((1U 
+                                                      & ((IData)(cpu_top__DOT__opcode) 
+                                                         >> 3U)) 
+                                                     && ((1U 
+                                                          & ((IData)(cpu_top__DOT__opcode) 
+                                                             >> 2U)) 
+                                                         && ((1U 
+                                                              & ((IData)(cpu_top__DOT__opcode) 
+                                                                 >> 1U)) 
+                                                             && (1U 
+                                                                 & (IData)(cpu_top__DOT__opcode)))))));
+    } else if ((0x20U & (IData)(cpu_top__DOT__opcode))) {
+        if ((0x10U & (IData)(cpu_top__DOT__opcode))) {
+            if ((8U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            } else if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            } else if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    cpu_top__DOT__branch = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                }
+                if ((1U & (IData)(cpu_top__DOT__opcode))) {
+                    if ((4U & (IData)(cpu_top__DOT__funct3))) {
+                        cpu_top__DOT__alu_op = ((2U 
+                                                 & (IData)(cpu_top__DOT__funct3))
+                                                 ? 
+                                                ((1U 
+                                                  & (IData)(cpu_top__DOT__funct3))
+                                                  ? 2U
+                                                  : 3U)
+                                                 : 
+                                                ((1U 
+                                                  & (IData)(cpu_top__DOT__funct3))
+                                                  ? 0U
+                                                  : 4U));
+                    } else if ((2U & (IData)(cpu_top__DOT__funct3))) {
+                        if ((1U & (IData)(cpu_top__DOT__funct3))) {
+                            if ((1U == (IData)(cpu_top__DOT__funct7))) {
+                                cpu_top__DOT__alu_op = 7U;
+                            }
+                        } else if ((1U == (IData)(cpu_top__DOT__funct7))) {
+                            cpu_top__DOT__alu_op = 8U;
+                        }
+                    } else if ((1U & (IData)(cpu_top__DOT__funct3))) {
+                        if ((1U == (IData)(cpu_top__DOT__funct7))) {
+                            cpu_top__DOT__alu_op = 6U;
+                        }
+                    } else {
+                        cpu_top__DOT__alu_op = ((0x20U 
+                                                 == (IData)(cpu_top__DOT__funct7))
+                                                 ? 1U
+                                                 : 
+                                                ((1U 
+                                                  == (IData)(cpu_top__DOT__funct7))
+                                                  ? 5U
+                                                  : 0U));
+                    }
+                } else {
+                    cpu_top__DOT__alu_op = 0U;
+                }
+            } else {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            }
+            vlSelfRef.cpu_top__DOT__reg_write = ((1U 
+                                                  & (~ 
+                                                     ((IData)(cpu_top__DOT__opcode) 
+                                                      >> 3U))) 
+                                                 && ((1U 
+                                                      & (~ 
+                                                         ((IData)(cpu_top__DOT__opcode) 
+                                                          >> 2U))) 
+                                                     && ((1U 
+                                                          & ((IData)(cpu_top__DOT__opcode) 
+                                                             >> 1U)) 
+                                                         && (1U 
+                                                             & (IData)(cpu_top__DOT__opcode)))));
+            cpu_top__DOT__imm = 0U;
+        } else {
+            vlSelfRef.cpu_top__DOT__mem_write = ((1U 
+                                                  & (~ 
+                                                     ((IData)(cpu_top__DOT__opcode) 
+                                                      >> 3U))) 
+                                                 && ((1U 
+                                                      & (~ 
+                                                         ((IData)(cpu_top__DOT__opcode) 
+                                                          >> 2U))) 
+                                                     && ((1U 
+                                                          & ((IData)(cpu_top__DOT__opcode) 
+                                                             >> 1U)) 
+                                                         && (1U 
+                                                             & (IData)(cpu_top__DOT__opcode)))));
+            if ((8U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                vlSelfRef.cpu_top__DOT__reg_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__imm = 0U;
+            } else if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                vlSelfRef.cpu_top__DOT__reg_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__imm = 0U;
+            } else if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    vlSelfRef.cpu_top__DOT__reg_write = 0U;
+                    cpu_top__DOT__branch = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                }
+                cpu_top__DOT__imm = ((1U & (IData)(cpu_top__DOT__opcode))
+                                      ? (((- (IData)(
+                                                     (cpu_top__DOT__instr 
+                                                      >> 0x1fU))) 
+                                          << 0xcU) 
+                                         | ((0xfe0U 
+                                             & (cpu_top__DOT__instr 
+                                                >> 0x14U)) 
+                                            | (0x1fU 
+                                               & (cpu_top__DOT__instr 
+                                                  >> 7U))))
+                                      : 0U);
+            } else {
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                vlSelfRef.cpu_top__DOT__reg_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__imm = 0U;
+            }
+            cpu_top__DOT__alu_op = 0U;
+        }
+        cpu_top__DOT__alu_src = ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                           >> 4U))) 
+                                 && ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                               >> 3U))) 
+                                     && ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                                   >> 2U))) 
+                                         && ((1U & 
+                                              ((IData)(cpu_top__DOT__opcode) 
+                                               >> 1U)) 
+                                             && (1U 
+                                                 & (IData)(cpu_top__DOT__opcode))))));
+    } else {
+        if ((0x10U & (IData)(cpu_top__DOT__opcode))) {
+            if ((8U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            } else if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            } else if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                    cpu_top__DOT__branch = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                }
+                cpu_top__DOT__alu_op = ((1U & (IData)(cpu_top__DOT__opcode))
+                                         ? ((4U & (IData)(cpu_top__DOT__funct3))
+                                             ? ((2U 
+                                                 & (IData)(cpu_top__DOT__funct3))
+                                                 ? 
+                                                ((1U 
+                                                  & (IData)(cpu_top__DOT__funct3))
+                                                  ? 2U
+                                                  : 3U)
+                                                 : 
+                                                ((1U 
+                                                  & (IData)(cpu_top__DOT__funct3))
+                                                  ? 0U
+                                                  : 4U))
+                                             : 0U) : 0U);
+            } else {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                vlSelfRef.cpu_top__DOT__mem_to_reg = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+                cpu_top__DOT__alu_op = 0U;
+            }
+            vlSelfRef.cpu_top__DOT__reg_write = ((1U 
+                                                  & (~ 
+                                                     ((IData)(cpu_top__DOT__opcode) 
+                                                      >> 3U))) 
+                                                 && ((1U 
+                                                      & (~ 
+                                                         ((IData)(cpu_top__DOT__opcode) 
+                                                          >> 2U))) 
+                                                     && ((1U 
+                                                          & ((IData)(cpu_top__DOT__opcode) 
+                                                             >> 1U)) 
+                                                         && (1U 
+                                                             & (IData)(cpu_top__DOT__opcode)))));
+            cpu_top__DOT__alu_src = ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                               >> 3U))) 
+                                     && ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                                   >> 2U))) 
+                                         && ((1U & 
+                                              ((IData)(cpu_top__DOT__opcode) 
+                                               >> 1U)) 
+                                             && (1U 
+                                                 & (IData)(cpu_top__DOT__opcode)))));
+        } else {
+            if ((8U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+            } else if ((4U & (IData)(cpu_top__DOT__opcode))) {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+            } else if ((2U & (IData)(cpu_top__DOT__opcode))) {
+                if ((1U & (~ (IData)(cpu_top__DOT__opcode)))) {
+                    vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                    cpu_top__DOT__branch = 0U;
+                    vlSelfRef.cpu_top__DOT__jump = 0U;
+                }
+            } else {
+                vlSelfRef.cpu_top__DOT__mem_write = 0U;
+                cpu_top__DOT__branch = 0U;
+                vlSelfRef.cpu_top__DOT__jump = 0U;
+            }
+            vlSelfRef.cpu_top__DOT__mem_to_reg = ((1U 
+                                                   & (~ 
+                                                      ((IData)(cpu_top__DOT__opcode) 
+                                                       >> 3U))) 
+                                                  && ((1U 
+                                                       & (~ 
+                                                          ((IData)(cpu_top__DOT__opcode) 
+                                                           >> 2U))) 
+                                                      && ((1U 
+                                                           & ((IData)(cpu_top__DOT__opcode) 
+                                                              >> 1U)) 
+                                                          && (1U 
+                                                              & (IData)(cpu_top__DOT__opcode)))));
+            vlSelfRef.cpu_top__DOT__reg_write = ((1U 
+                                                  & (~ 
+                                                     ((IData)(cpu_top__DOT__opcode) 
+                                                      >> 3U))) 
+                                                 && ((1U 
+                                                      & (~ 
+                                                         ((IData)(cpu_top__DOT__opcode) 
+                                                          >> 2U))) 
+                                                     && ((1U 
+                                                          & ((IData)(cpu_top__DOT__opcode) 
+                                                             >> 1U)) 
+                                                         && (1U 
+                                                             & (IData)(cpu_top__DOT__opcode)))));
+            cpu_top__DOT__alu_op = 0U;
+            cpu_top__DOT__alu_src = ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                               >> 3U))) 
+                                     && ((1U & (~ ((IData)(cpu_top__DOT__opcode) 
+                                                   >> 2U))) 
+                                         && ((1U & 
+                                              ((IData)(cpu_top__DOT__opcode) 
+                                               >> 1U)) 
+                                             && (1U 
+                                                 & (IData)(cpu_top__DOT__opcode)))));
+        }
+        cpu_top__DOT__imm = ((8U & (IData)(cpu_top__DOT__opcode))
+                              ? 0U : ((4U & (IData)(cpu_top__DOT__opcode))
+                                       ? 0U : ((2U 
+                                                & (IData)(cpu_top__DOT__opcode))
+                                                ? (
+                                                   (1U 
+                                                    & (IData)(cpu_top__DOT__opcode))
+                                                    ? 
+                                                   (((- (IData)(
+                                                                (cpu_top__DOT__instr 
+                                                                 >> 0x1fU))) 
+                                                     << 0xcU) 
+                                                    | (cpu_top__DOT__instr 
+                                                       >> 0x14U))
+                                                    : 0U)
+                                                : 0U)));
+    }
     vlSelfRef.debug_reg_write = vlSelfRef.cpu_top__DOT__reg_write;
+    cpu_top__DOT____VdfgRegularize_hff2ff239_0_1 = 
+        (cpu_top__DOT__imm + vlSelfRef.cpu_top__DOT__pc);
     cpu_top__DOT__alu_b = ((IData)(cpu_top__DOT__alu_src)
-                            ? (((- (IData)((vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
-                                            [(0xffU 
-                                              & (vlSelfRef.cpu_top__DOT__pc 
-                                                 >> 2U))] 
-                                            >> 0x1fU))) 
-                                << 0xcU) | (vlSelfRef.cpu_top__DOT__imem_inst__DOT__mem
-                                            [(0xffU 
-                                              & (vlSelfRef.cpu_top__DOT__pc 
-                                                 >> 2U))] 
-                                            >> 0x14U))
-                            : ((0U == (IData)(cpu_top__DOT__rs2))
-                                ? 0U : vlSelfRef.cpu_top__DOT__regfile_inst__DOT__regs
-                               [cpu_top__DOT__rs2]));
-    vlSelfRef.cpu_top__DOT__alu_result = ((4U & (IData)(cpu_top__DOT__alu_op))
-                                           ? ((2U & (IData)(cpu_top__DOT__alu_op))
+                            ? cpu_top__DOT__imm : vlSelfRef.cpu_top__DOT__rs2_data);
+    vlSelfRef.cpu_top__DOT__next_pc = ((IData)(vlSelfRef.cpu_top__DOT__jump)
+                                        ? cpu_top__DOT____VdfgRegularize_hff2ff239_0_1
+                                        : (((IData)(cpu_top__DOT__branch) 
+                                            & (((0U 
+                                                 == (IData)(cpu_top__DOT__funct3)) 
+                                                & (cpu_top__DOT__rs1_data 
+                                                   == vlSelfRef.cpu_top__DOT__rs2_data)) 
+                                               | ((1U 
+                                                   == (IData)(cpu_top__DOT__funct3)) 
+                                                  & (cpu_top__DOT__rs1_data 
+                                                     != vlSelfRef.cpu_top__DOT__rs2_data))))
+                                            ? cpu_top__DOT____VdfgRegularize_hff2ff239_0_1
+                                            : ((IData)(4U) 
+                                               + vlSelfRef.cpu_top__DOT__pc)));
+    cpu_top__DOT__alu_inst__DOT__mul_ss = VL_MULS_QQQ(64, 
+                                                      VL_EXTENDS_QI(64,32, cpu_top__DOT__rs1_data), 
+                                                      VL_EXTENDS_QI(64,32, cpu_top__DOT__alu_b));
+    vlSelfRef.cpu_top__DOT__alu_result = ((8U & (IData)(cpu_top__DOT__alu_op))
+                                           ? ((4U & (IData)(cpu_top__DOT__alu_op))
                                                ? 0U
-                                               : ((1U 
+                                               : ((2U 
                                                    & (IData)(cpu_top__DOT__alu_op))
                                                    ? 0U
                                                    : 
-                                                  (cpu_top__DOT__rs1_data 
-                                                   ^ cpu_top__DOT__alu_b)))
-                                           : ((2U & (IData)(cpu_top__DOT__alu_op))
-                                               ? ((1U 
+                                                  ((1U 
+                                                    & (IData)(cpu_top__DOT__alu_op))
+                                                    ? 0U
+                                                    : (IData)(
+                                                              (VL_MULS_QQQ(64, 
+                                                                           VL_EXTENDS_QI(64,32, cpu_top__DOT__rs1_data), 
+                                                                           VL_EXTENDS_QQ(64,33, (QData)((IData)(cpu_top__DOT__alu_b)))) 
+                                                               >> 0x20U)))))
+                                           : ((4U & (IData)(cpu_top__DOT__alu_op))
+                                               ? ((2U 
                                                    & (IData)(cpu_top__DOT__alu_op))
                                                    ? 
-                                                  (cpu_top__DOT__rs1_data 
-                                                   | cpu_top__DOT__alu_b)
+                                                  ((1U 
+                                                    & (IData)(cpu_top__DOT__alu_op))
+                                                    ? (IData)(
+                                                              (((QData)((IData)(cpu_top__DOT__rs1_data)) 
+                                                                * (QData)((IData)(cpu_top__DOT__alu_b))) 
+                                                               >> 0x20U))
+                                                    : (IData)(
+                                                              (cpu_top__DOT__alu_inst__DOT__mul_ss 
+                                                               >> 0x20U)))
                                                    : 
-                                                  (cpu_top__DOT__rs1_data 
-                                                   & cpu_top__DOT__alu_b))
-                                               : ((1U 
+                                                  ((1U 
+                                                    & (IData)(cpu_top__DOT__alu_op))
+                                                    ? (IData)(cpu_top__DOT__alu_inst__DOT__mul_ss)
+                                                    : 
+                                                   (cpu_top__DOT__rs1_data 
+                                                    ^ cpu_top__DOT__alu_b)))
+                                               : ((2U 
                                                    & (IData)(cpu_top__DOT__alu_op))
                                                    ? 
-                                                  (cpu_top__DOT__rs1_data 
-                                                   - cpu_top__DOT__alu_b)
+                                                  ((1U 
+                                                    & (IData)(cpu_top__DOT__alu_op))
+                                                    ? 
+                                                   (cpu_top__DOT__rs1_data 
+                                                    | cpu_top__DOT__alu_b)
+                                                    : 
+                                                   (cpu_top__DOT__rs1_data 
+                                                    & cpu_top__DOT__alu_b))
                                                    : 
-                                                  (cpu_top__DOT__rs1_data 
-                                                   + cpu_top__DOT__alu_b))));
+                                                  ((1U 
+                                                    & (IData)(cpu_top__DOT__alu_op))
+                                                    ? 
+                                                   (cpu_top__DOT__rs1_data 
+                                                    - cpu_top__DOT__alu_b)
+                                                    : 
+                                                   (cpu_top__DOT__rs1_data 
+                                                    + cpu_top__DOT__alu_b)))));
     vlSelfRef.debug_alu_result = vlSelfRef.cpu_top__DOT__alu_result;
 }
 
@@ -334,13 +803,21 @@ VL_ATTR_COLD void Vcpu_top___024root___ctor_var_reset(Vcpu_top___024root* vlSelf
     vlSelf->debug_x2 = VL_RAND_RESET_I(32);
     vlSelf->debug_x3 = VL_RAND_RESET_I(32);
     vlSelf->cpu_top__DOT__pc = VL_RAND_RESET_I(32);
+    vlSelf->cpu_top__DOT__next_pc = VL_RAND_RESET_I(32);
     vlSelf->cpu_top__DOT__reg_write = VL_RAND_RESET_I(1);
+    vlSelf->cpu_top__DOT__mem_write = VL_RAND_RESET_I(1);
+    vlSelf->cpu_top__DOT__mem_to_reg = VL_RAND_RESET_I(1);
+    vlSelf->cpu_top__DOT__jump = VL_RAND_RESET_I(1);
+    vlSelf->cpu_top__DOT__rs2_data = VL_RAND_RESET_I(32);
     vlSelf->cpu_top__DOT__alu_result = VL_RAND_RESET_I(32);
     for (int __Vi0 = 0; __Vi0 < 256; ++__Vi0) {
         vlSelf->cpu_top__DOT__imem_inst__DOT__mem[__Vi0] = VL_RAND_RESET_I(32);
     }
     for (int __Vi0 = 0; __Vi0 < 32; ++__Vi0) {
         vlSelf->cpu_top__DOT__regfile_inst__DOT__regs[__Vi0] = VL_RAND_RESET_I(32);
+    }
+    for (int __Vi0 = 0; __Vi0 < 256; ++__Vi0) {
+        vlSelf->cpu_top__DOT__dmem_inst__DOT__mem[__Vi0] = VL_RAND_RESET_I(32);
     }
     vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
 }

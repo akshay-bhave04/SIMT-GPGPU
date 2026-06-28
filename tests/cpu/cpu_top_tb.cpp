@@ -16,12 +16,10 @@ int main(int argc, char** argv)
 
     dut->clk = 0;
     dut->rst = 1;
-    dut->eval();
-
     dut->clk = 1;
     dut->eval();
-
     dut->clk = 0;
+    dut->eval();
     dut->rst = 0;
     dut->eval();
 
@@ -33,6 +31,7 @@ int main(int argc, char** argv)
     {
         dut->clk = 1;
         dut->eval();
+	//tick();
 
         std::cout
             << "Cycle " << cycle
@@ -76,22 +75,20 @@ int main(int argc, char** argv)
     // Final Check
     //--------------------------------------------------
 
-    std::cout << "\nFinal Register State\n";
-    std::cout << "X1 = " << dut->debug_x1 << std::endl;
-    std::cout << "X2 = " << dut->debug_x2 << std::endl;
-    std::cout << "X3 = " << dut->debug_x3 << std::endl;
+        printf("\nFinal Register State\n");
+	printf("X1 = %u\n", dut->debug_x1);
+	printf("X2 = %u\n", dut->debug_x2);
+	printf("X3 = %u\n", dut->debug_x3);
 
-    if(dut->debug_x1 == 10 &&
-       dut->debug_x2 == 20 &&
-       dut->debug_x3 == 30)
-    {
-        std::cout << "\nPASS: CPU Program Executed Correctly\n";
-    }
-    else
-    {
-        std::cout << "\nFAIL: Incorrect Register Values\n";
-    }
-
+	if(dut->debug_x1 == 42)
+	{
+	    printf("\nPASS: JAL Program Executed Correctly\n");
+	}
+	else
+	{
+	    printf("\nFAIL: Incorrect Register Values\n");
+	    return 1;
+	}
     delete dut;
     return 0;
 }

@@ -1,0 +1,5 @@
+make: Entering directory '/home/ak/gpu-project/obj_dir'
+make: *** No rule to make target 'tests/gpu/test_vector_program.cpp', needed by 'test_vector_program.o'.  Stop.
+make: Leaving directory '/home/ak/gpu-project/obj_dir'
+%Error: make -C obj_dir -f Vvector_core.mk -j 1 exited with 2
+%Error: Command Failed ulimit -s unlimited 2>/dev/null; exec /usr/bin/verilator_bin --cc --top-module vector_core rtl/gpu/vector_core.sv rtl/gpu/vector_pc.sv rtl/gpu/vector_imem.sv rtl/gpu/vector_decoder.sv rtl/gpu/vector_regfile.sv rtl/gpu/vector_alu.sv --exe tests/gpu/test_vector_program.cpp --build

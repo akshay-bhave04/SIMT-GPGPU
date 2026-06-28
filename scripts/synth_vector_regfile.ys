@@ -1,0 +1,23 @@
+# Read SystemVerilog
+read_verilog -sv rtl/gpu/vector_regfile.sv
+
+# Top module
+hierarchy -check -top vector_regfile
+
+# Convert processes
+proc
+
+# Optimize
+opt
+
+# Infer memories/registers
+memory
+
+# Optimize again
+opt
+
+# Print synthesis statistics
+stat
+
+# Write synthesized netlist
+write_verilog reports/vector_regfile_netlist.v

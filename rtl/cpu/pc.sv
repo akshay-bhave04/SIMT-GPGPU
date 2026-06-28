@@ -2,8 +2,10 @@
 
 module pc(
 
-    input  logic clk,
-    input  logic rst,
+    input  logic        clk,
+    input  logic        rst,
+
+    input  logic [31:0] next_pc,
 
     output logic [31:0] pc_out
 );
@@ -13,7 +15,7 @@ begin
     if (rst)
         pc_out <= 32'd0;
     else
-        pc_out <= pc_out + 32'd4;
+        pc_out <= next_pc;
 end
 
 endmodule

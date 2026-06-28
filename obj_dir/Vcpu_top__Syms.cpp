@@ -18,7 +18,7 @@ Vcpu_top__Syms::Vcpu_top__Syms(VerilatedContext* contextp, const char* namep, Vc
     , TOP{this, namep}
 {
         // Check resources
-        Verilated::stackCheck(86);
+        Verilated::stackCheck(190);
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-9);
     _vm_contextp__->timeprecision(-12);

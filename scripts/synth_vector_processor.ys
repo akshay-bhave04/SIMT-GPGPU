@@ -1,0 +1,22 @@
+read_verilog -sv rtl/gpu/vector_alu.sv
+read_verilog -sv rtl/gpu/vector_regfile.sv
+read_verilog -sv rtl/gpu/vector_decoder.sv
+read_verilog -sv rtl/gpu/vector_core.sv
+read_verilog -sv rtl/gpu/vector_pc.sv
+read_verilog -sv rtl/gpu/vector_imem.sv
+read_verilog -sv rtl/gpu/vector_processor.sv
+
+hierarchy -top vector_processor
+
+proc
+opt
+fsm
+opt
+memory
+opt
+techmap
+opt
+
+stat
+
+write_verilog synth_vector_processor.v

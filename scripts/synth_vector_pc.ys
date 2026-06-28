@@ -1,0 +1,10 @@
+read_verilog -sv rtl/gpu/vector_pc.sv
+
+hierarchy -top vector_pc
+
+proc
+opt
+
+stat
+
+write_verilog synth/vector_pc_netlist.v

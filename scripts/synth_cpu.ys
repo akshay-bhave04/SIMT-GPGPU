@@ -1,0 +1,16 @@
+# scripts/synth_cpu.ys
+read_verilog -sv rtl/cpu/*.sv
+
+hierarchy -top cpu_top
+
+proc
+opt
+
+flatten
+
+opt
+
+stat
+
+
+write_verilog reports/cpu_top_netlist.v

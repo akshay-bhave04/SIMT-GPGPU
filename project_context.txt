@@ -41,8 +41,9 @@ module control_unit(
     output logic        alu_src,
     output logic	mem_read,
     output logic	mem_write,
-    output logic	mem_to_reg       
-
+    output logic	mem_to_reg,
+    output logic        branch,
+    output logic        jump       
 );
 
 always_comb
@@ -54,6 +55,8 @@ begin
     mem_read   = 1'b0;
     mem_write  = 1'b0;
     mem_to_reg = 1'b0;
+    branch     = 1'b0;
+    jump       = 1'b0;
 
     case(opcode)
 
@@ -127,6 +130,31 @@ begin
 	    alu_op = 3'b000;
 
 	end
+	
+	//--------------------------------------------------
+	// BEQ / BNE
+	//--------------------------------------------------
+
+	7'b1100011:
+	begin
+
+	    branch = 1'b1;
+	    alu_src = 1'b0;
+	    reg_write = 1'b0;
+
+	end
+		
+	//--------------------------------------------------
+	// JAL
+	//--------------------------------------------------
+
+	7'b1101111:
+	begin
+
+	    jump      = 1'b1;
+	    reg_write = 1'b1;
+
+	end
         default:
         begin
 
@@ -136,6 +164,8 @@ begin
 	    mem_read  = 1'b0;
 	    mem_write = 1'b0;
 	    mem_to_reg = 1'b0;
+	    branch    = 1'b0;
+	    jump      = 1'b0;
 
         end
 
@@ -168,6 +198,7 @@ module cpu_top(
     // Fetch Signals
     
     logic [31:0] pc;
+    logic [31:0] next_pc;
     logic [31:0] instr;
 
     // Decode Signals
@@ -187,6 +218,11 @@ module cpu_top(
     logic [2:0] alu_op;
     logic       reg_write;
     logic       alu_src;
+    logic       mem_read;
+    logic       mem_write;
+    logic       mem_to_reg;
+    logic       branch;
+    logic       jump;
 
     // Register File Signals
     
@@ -201,6 +237,11 @@ module cpu_top(
 
     logic [31:0] alu_b;
     logic [31:0] alu_result;
+    
+    //  Memory Signals
+
+    logic [31:0] dmem_read_data;
+    logic [31:0] writeback_data;
 
     // Program Counter
     
@@ -208,6 +249,7 @@ module cpu_top(
 
         .clk(clk),
         .rst(rst),
+	.next_pc(next_pc),
         .pc_out(pc)
 
     );
@@ -243,7 +285,8 @@ module cpu_top(
     imm_gen imm_gen_inst(
 
         .instr(instr),
-        .imm(imm)
+        .opcode(opcode),
+	.imm(imm)
 
     );
 
@@ -257,9 +300,19 @@ module cpu_top(
 
         .alu_op(alu_op),
         .reg_write(reg_write),
-        .alu_src(alu_src)
+        .alu_src(alu_src),
+	.mem_read(mem_read),
+        .mem_write(mem_write),
+        .mem_to_reg(mem_to_reg),
+	.branch(branch),
+	.jump(jump)
 
     );
+
+	assign writeback_data =
+    jump       ? (pc + 32'd4) :
+    mem_to_reg ? dmem_read_data
+                 : alu_result;
 
     // Register File
 
@@ -271,7 +324,7 @@ module cpu_top(
         .rs2(rs2),
         .rd(rd),
 
-        .rd_data(alu_result),
+        .rd_data(writeback_data),
         .we(reg_write),
 
         .rs1_data(rs1_data),
@@ -298,6 +351,43 @@ module cpu_top(
         .result(alu_result)
 
     );
+
+	//--------------------------------------------------
+	// Branch Decision Logic
+	//--------------------------------------------------
+
+	logic branch_taken;
+
+	assign branch_taken =
+	    branch &&
+	    (
+	        (funct3 == 3'b000 && rs1_data == rs2_data) || // BEQ
+	        (funct3 == 3'b001 && rs1_data != rs2_data)    // BNE
+	    );
+
+	//--------------------------------------------------
+	// Next PC Logic
+	//--------------------------------------------------
+
+	assign next_pc =
+	    jump         ? (pc + imm) :
+	    branch_taken ? (pc + imm) :
+        	           (pc + 32'd4);	
+	
+	// Data Memeory
+	dmem dmem_inst(
+
+    	.clk(clk),
+
+    	.addr(alu_result),
+
+    	.write_data(rs2_data),
+
+    	.mem_write(mem_write),
+
+    	.read_data(dmem_read_data)
+
+	);
 	assign debug_pc         = pc;
 	assign debug_instr      = instr;
 	assign debug_alu_result = alu_result;
@@ -385,17 +475,55 @@ module imem(
 );
 
 logic [31:0] mem [0:255];
-
+/*
 initial begin
+// BEQ test
+    // addi x1,x0,5
+    mem[0] = 32'h00500093;
 
-    // addi x1,x0,10
-    mem[0] = 32'h00A00093;
+    // addi x2,x0,5
+    mem[1] = 32'h00500113;
 
-    // addi x2,x0,20
-    mem[1] = 32'h01400113;
+    // beq x1,x2,+8
+    mem[2] = 32'h00208463;
 
-    // add x3,x1,x2
-    mem[2] = 32'h002081B3;
+    // should be skipped
+    mem[3] = 32'h06300193;
+
+    // x3 = 42
+    mem[4] = 32'h02A00193;
+
+end */
+/*
+initial begin
+// BNE test
+    // addi x1,x0,5
+    mem[0] = 32'h00500093;
+
+    // addi x2,x0,10
+    mem[1] = 32'h00A00113;
+
+    // bne x1,x2,+8
+    mem[2] = 32'h00209463;
+
+    // skipped
+    mem[3] = 32'h06300193;
+
+    // x3 = 42
+    mem[4] = 32'h02A00193;
+
+end
+*/
+initial begin
+// JAL test
+    // jal x0,+8
+    mem[0] = 32'h0080006F;
+
+    // skipped
+    mem[1] = 32'h06300093;
+
+    // x1 = 42
+    mem[2] = 32'h02A00093;
 
 end
 
@@ -409,13 +537,84 @@ endmodule
 module imm_gen(
 
     input  logic [31:0] instr,
+    input  logic [6:0]  opcode,
 
     output logic [31:0] imm
+
 );
 
 always_comb
 begin
-    imm = {{20{instr[31]}}, instr[31:20]};
+
+    case(opcode)
+
+        //--------------------------------------------------
+        // I-Type
+        // addi, andi, ori, xori, lw
+        //--------------------------------------------------
+
+        7'b0010011,
+        7'b0000011:
+        begin
+            imm = {{20{instr[31]}}, instr[31:20]};
+        end
+
+        //--------------------------------------------------
+        // S-Type
+        // sw
+        //--------------------------------------------------
+
+        7'b0100011:
+        begin
+            imm =
+            {
+                {20{instr[31]}},
+                instr[31:25],
+                instr[11:7]
+            };
+        end
+
+        //--------------------------------------------------
+        // B-Type
+        // beq, bne
+        //--------------------------------------------------
+
+        7'b1100011:
+        begin
+            imm =
+            {
+                {19{instr[31]}},
+                instr[31],
+                instr[7],
+                instr[30:25],
+                instr[11:8],
+                1'b0
+            };
+        end
+
+        //--------------------------------------------------
+        // J-Type
+        // jal
+        //--------------------------------------------------
+
+        7'b1101111:
+        begin
+            imm =
+            {
+                {11{instr[31]}},
+                instr[31],
+                instr[19:12],
+                instr[20],
+                instr[30:21],
+                1'b0
+            };
+        end
+
+        default:
+            imm = 32'd0;
+
+    endcase
+
 end
 
 endmodule
@@ -425,8 +624,10 @@ endmodule
 
 module pc(
 
-    input  logic clk,
-    input  logic rst,
+    input  logic        clk,
+    input  logic        rst,
+
+    input  logic [31:0] next_pc,
 
     output logic [31:0] pc_out
 );
@@ -436,7 +637,7 @@ begin
     if (rst)
         pc_out <= 32'd0;
     else
-        pc_out <= pc_out + 32'd4;
+        pc_out <= next_pc;
 end
 
 endmodule
@@ -532,178 +733,359 @@ int main(int argc, char** argv)
 #include "Vcontrol_unit.h"
 #include "verilated.h"
 
-#include <cstdio>
+#include <iostream>
+
+bool check(
+    Vcontrol_unit* cu,
+    const char* name,
+    int alu_op,
+    int reg_write,
+    int alu_src,
+    int mem_read,
+    int mem_write,
+    int mem_to_reg,
+    int branch,
+    int jump)
+{
+    bool pass =
+        (cu->alu_op     == alu_op)     &&
+        (cu->reg_write  == reg_write)  &&
+        (cu->alu_src    == alu_src)    &&
+        (cu->mem_read   == mem_read)   &&
+        (cu->mem_write  == mem_write)  &&
+        (cu->mem_to_reg == mem_to_reg) &&
+	(cu->branch == branch)          &&
+	(cu->jump == jump);
+
+    if(pass)
+    {
+        std::cout << "[PASS] " << name << "\n";
+        return true;
+    }
+
+    std::cout << "[FAIL] " << name << "\n";
+
+    std::cout << "  alu_op     = " << (int)cu->alu_op << "\n";
+    std::cout << "  reg_write  = " << (int)cu->reg_write << "\n";
+    std::cout << "  alu_src    = " << (int)cu->alu_src << "\n";
+    std::cout << "  mem_read   = " << (int)cu->mem_read << "\n";
+    std::cout << "  mem_write  = " << (int)cu->mem_write << "\n";
+    std::cout << "  mem_to_reg = " << (int)cu->mem_to_reg << "\n";
+    std::cout << "  branch     = " << (int)cu->branch << "\n";
+    std::cout << "  jump     = " << (int)cu->jump << "\n";
+
+    return false;
+}
 
 int main(int argc, char** argv)
 {
     Verilated::commandArgs(argc, argv);
 
-    Vcontrol_unit* dut = new Vcontrol_unit;
+    Vcontrol_unit* cu = new Vcontrol_unit;
 
-    // -------------------------
+    bool all_pass = true;
+
+    //--------------------------------------------------
     // ADD
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0110011;
-    dut->funct3 = 0b000;
-    dut->funct7 = 0b0000000;
+    cu->opcode = 0x33;
+    cu->funct3 = 0x0;
+    cu->funct7 = 0x00;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "ADD",
+                      0, // alu_op
+                      1, // reg write
+                      0, // alu src
+                      0, // mem_read
+                      0, //mem write
+                      0, // mem to reg
+		      0, // branch
+		      0); // jump
 
-    if(dut->alu_op != 0b000)
-    {
-        printf("FAIL: ADD alu_op\n");
-        return 1;
-    }
-
-    if(dut->reg_write != 1)
-    {
-        printf("FAIL: ADD reg_write\n");
-        return 1;
-    }
-
-    if(dut->alu_src != 0)
-    {
-        printf("FAIL: ADD alu_src\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // SUB
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0110011;
-    dut->funct3 = 0b000;
-    dut->funct7 = 0b0100000;
+    cu->opcode = 0x33;
+    cu->funct3 = 0x0;
+    cu->funct7 = 0x20;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "SUB",
+                      1,
+                      1,
+                      0,
+                      0,
+                      0,
+                      0,
+		      0,
+		      0);
 
-    if(dut->alu_op != 0b001)
-    {
-        printf("FAIL: SUB alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // AND
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0110011;
-    dut->funct3 = 0b111;
-    dut->funct7 = 0;
+    cu->opcode = 0x33;
+    cu->funct3 = 0x7;
+    cu->funct7 = 0x00;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "AND",
+                      2,
+                      1,
+                      0,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b010)
-    {
-        printf("FAIL: AND alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // OR
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0110011;
-    dut->funct3 = 0b110;
-    dut->funct7 = 0;
+    cu->opcode = 0x33;
+    cu->funct3 = 0x6;
+    cu->funct7 = 0x00;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "OR",
+                      3,
+                      1,
+                      0,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b011)
-    {
-        printf("FAIL: OR alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // XOR
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0110011;
-    dut->funct3 = 0b100;
-    dut->funct7 = 0;
+    cu->opcode = 0x33;
+    cu->funct3 = 0x4;
+    cu->funct7 = 0x00;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "XOR",
+                      4,
+                      1,
+                      0,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b100)
-    {
-        printf("FAIL: XOR alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // ADDI
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0010011;
-    dut->funct3 = 0b000;
-    dut->funct7 = 0;
+    cu->opcode = 0x13;
+    cu->funct3 = 0x0;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "ADDI",
+                      0,
+                      1,
+                      1,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b000)
-    {
-        printf("FAIL: ADDI alu_op\n");
-        return 1;
-    }
-
-    if(dut->alu_src != 1)
-    {
-        printf("FAIL: ADDI alu_src\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // ANDI
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0010011;
-    dut->funct3 = 0b111;
+    cu->opcode = 0x13;
+    cu->funct3 = 0x7;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "ANDI",
+                      2,
+                      1,
+                      1,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b010)
-    {
-        printf("FAIL: ANDI alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // ORI
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0010011;
-    dut->funct3 = 0b110;
+    cu->opcode = 0x13;
+    cu->funct3 = 0x6;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "ORI",
+                      3,
+                      1,
+                      1,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b011)
-    {
-        printf("FAIL: ORI alu_op\n");
-        return 1;
-    }
-
-    // -------------------------
+    //--------------------------------------------------
     // XORI
-    // -------------------------
+    //--------------------------------------------------
 
-    dut->opcode = 0b0010011;
-    dut->funct3 = 0b100;
+    cu->opcode = 0x13;
+    cu->funct3 = 0x4;
+    cu->eval();
 
-    dut->eval();
+    all_pass &= check(cu,
+                      "XORI",
+                      4,
+                      1,
+                      1,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
 
-    if(dut->alu_op != 0b100)
+    //--------------------------------------------------
+    // LW
+    //--------------------------------------------------
+
+    cu->opcode = 0x03;
+    cu->eval();
+
+    all_pass &= check(cu,
+                      "LW",
+                      0,
+                      1,
+                      1,
+                      1,
+                      0,
+                      1,
+			0,
+			0);
+
+    //--------------------------------------------------
+    // SW
+    //--------------------------------------------------
+
+    cu->opcode = 0x23;
+    cu->eval();
+
+    all_pass &= check(cu,
+                      "SW",
+                      0,
+                      0,
+                      1,
+                      0,
+                      1,
+                      0,
+			0,
+			0);
+    //--------------------------------------------------
+    // BEQ
+    //--------------------------------------------------
+
+    cu->opcode = 0x63;
+    cu->funct3 = 0x0;
+    cu->eval();
+
+    all_pass &= check(
+        cu,
+        "BEQ",
+        0,
+	0,
+        0,
+        0,
+        0,
+        0,
+        1, // branch
+        0  // jump
+    );
+
+    //--------------------------------------------------
+    // BNE
+    //--------------------------------------------------
+
+    cu->opcode = 0x63;
+    cu->funct3 = 0x1;
+    cu->eval();
+
+    all_pass &=check(
+        cu,
+        "BNE",
+        0,
+	0,
+        0,
+        0,
+        0,
+        0,
+        1, // branch
+        0
+    );
+
+    //--------------------------------------------------
+    // JAL
+    //--------------------------------------------------
+
+    cu->opcode = 0x6F;
+    cu->eval();
+
+    all_pass &= check(
+        cu,
+        "JAL",
+        0,
+	1, // writes return address
+        0,
+        0,
+        0,
+        0,
+        0,
+        1  // jump
+    );
+
+    //--------------------------------------------------
+    // INVALID
+    //--------------------------------------------------
+
+    cu->opcode = 0x00;
+    cu->eval();
+
+    all_pass &= check(cu,
+                      "INVALID",
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+			0,
+			0);
+
+    delete cu;
+
+    if(all_pass)
     {
-        printf("FAIL: XORI alu_op\n");
-        return 1;
+        std::cout << "\nPASS: Control Unit\n";
+        return 0;
     }
 
-    printf("PASS: Control Unit\n");
-
-    delete dut;
-
-    return 0;
+    std::cout << "\nFAIL: Control Unit\n";
+    return 1;
 }
 
 ==> tests/cpu/cpu_top_tb.cpp <==
@@ -725,12 +1107,10 @@ int main(int argc, char** argv)
 
     dut->clk = 0;
     dut->rst = 1;
-    dut->eval();
-
     dut->clk = 1;
     dut->eval();
-
     dut->clk = 0;
+    dut->eval();
     dut->rst = 0;
     dut->eval();
 
@@ -742,6 +1122,7 @@ int main(int argc, char** argv)
     {
         dut->clk = 1;
         dut->eval();
+	//tick();
 
         std::cout
             << "Cycle " << cycle
@@ -785,22 +1166,20 @@ int main(int argc, char** argv)
     // Final Check
     //--------------------------------------------------
 
-    std::cout << "\nFinal Register State\n";
-    std::cout << "X1 = " << dut->debug_x1 << std::endl;
-    std::cout << "X2 = " << dut->debug_x2 << std::endl;
-    std::cout << "X3 = " << dut->debug_x3 << std::endl;
+        printf("\nFinal Register State\n");
+	printf("X1 = %u\n", dut->debug_x1);
+	printf("X2 = %u\n", dut->debug_x2);
+	printf("X3 = %u\n", dut->debug_x3);
 
-    if(dut->debug_x1 == 10 &&
-       dut->debug_x2 == 20 &&
-       dut->debug_x3 == 30)
-    {
-        std::cout << "\nPASS: CPU Program Executed Correctly\n";
-    }
-    else
-    {
-        std::cout << "\nFAIL: Incorrect Register Values\n";
-    }
-
+	if(dut->debug_x1 == 42)
+	{
+	    printf("\nPASS: JAL Program Executed Correctly\n");
+	}
+	else
+	{
+	    printf("\nFAIL: Incorrect Register Values\n");
+	    return 1;
+	}
     delete dut;
     return 0;
 }
@@ -944,6 +1323,7 @@ int main(int argc, char** argv)
 #include "Vimm_gen.h"
 #include "verilated.h"
 #include <cstdio>
+#include <cstdint>
 
 int main(int argc, char** argv)
 {
@@ -951,34 +1331,104 @@ int main(int argc, char** argv)
 
     Vimm_gen* dut = new Vimm_gen;
 
-    // addi x1,x0,123
-    // immediate = 123 = 0x7B
+    //--------------------------------------------------
+    // I-Type (+123)
+    //--------------------------------------------------
 
-    dut->instr = (123 << 20);
+    dut->instr  = (123 << 20);
+    dut->opcode = 0x13;
 
     dut->eval();
 
     if(dut->imm != 123)
     {
-        printf("FAIL: positive immediate\n");
+        printf("FAIL: I-Type +123\n");
         return 1;
     }
 
-    // immediate = -1
+    //--------------------------------------------------
+    // I-Type (-1)
+    //--------------------------------------------------
 
-    dut->instr = (0xFFF << 20);
+    dut->instr  = (0xFFF << 20);
+    dut->opcode = 0x13;
 
     dut->eval();
 
     if((int32_t)dut->imm != -1)
     {
-        printf("FAIL: negative immediate\n");
+        printf("FAIL: I-Type -1\n");
+        return 1;
+    }
+
+    //--------------------------------------------------
+    // S-Type (+8)
+    //
+    // imm[11:5] = 0
+    // imm[4:0]  = 8
+    //--------------------------------------------------
+
+    dut->instr = (8 << 7);
+    dut->opcode = 0x23;
+
+    dut->eval();
+
+    if(dut->imm != 8)
+    {
+        printf("FAIL: S-Type +8\n");
+        return 1;
+    }
+
+    //--------------------------------------------------
+    // B-Type (+16)
+    //--------------------------------------------------
+
+    uint32_t b_instr = 0;
+
+    b_instr |= ((16 >> 1) & 0xF) << 8;
+    b_instr |= ((16 >> 5) & 0x3F) << 25;
+    b_instr |= ((16 >> 11) & 0x1) << 7;
+    b_instr |= ((16 >> 12) & 0x1) << 31;
+
+    dut->instr = b_instr;
+    dut->opcode = 0x63;
+
+    dut->eval();
+
+    if(dut->imm != 16)
+    {
+        printf("FAIL: B-Type +16\n");
+        printf("Got %d\n", (int)dut->imm);
+        return 1;
+    }
+
+    //--------------------------------------------------
+    // J-Type (+32)
+    //--------------------------------------------------
+
+    uint32_t j_instr = 0;
+
+    j_instr |= ((32 >> 1) & 0x3FF) << 21;
+    j_instr |= ((32 >> 11) & 0x1) << 20;
+    j_instr |= ((32 >> 12) & 0xFF) << 12;
+    j_instr |= ((32 >> 20) & 0x1) << 31;
+
+    dut->instr = j_instr;
+    dut->opcode = 0x6F;
+
+    dut->eval();
+
+    if(dut->imm != 32)
+    {
+        printf("FAIL: J-Type +32\n");
+        printf("Got %d\n", (int)dut->imm);
         return 1;
     }
 
     printf("PASS: Immediate Generator\n");
 
     delete dut;
+
     return 0;
 }
 

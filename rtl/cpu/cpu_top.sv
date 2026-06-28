@@ -20,6 +20,7 @@ module cpu_top(
     // Fetch Signals
     
     logic [31:0] pc;
+    logic [31:0] next_pc;
     logic [31:0] instr;
 
     // Decode Signals
@@ -36,9 +37,14 @@ module cpu_top(
 
     // Control Signals
     
-    logic [2:0] alu_op;
+    logic [3:0] alu_op;
     logic       reg_write;
     logic       alu_src;
+    logic       mem_read;
+    logic       mem_write;
+    logic       mem_to_reg;
+    logic       branch;
+    logic       jump;
 
     // Register File Signals
     
@@ -53,6 +59,11 @@ module cpu_top(
 
     logic [31:0] alu_b;
     logic [31:0] alu_result;
+    
+    //  Memory Signals
+
+    logic [31:0] dmem_read_data;
+    logic [31:0] writeback_data;
 
     // Program Counter
     
@@ -60,6 +71,7 @@ module cpu_top(
 
         .clk(clk),
         .rst(rst),
+	.next_pc(next_pc),
         .pc_out(pc)
 
     );
@@ -95,7 +107,8 @@ module cpu_top(
     imm_gen imm_gen_inst(
 
         .instr(instr),
-        .imm(imm)
+        .opcode(opcode),
+	.imm(imm)
 
     );
 
@@ -109,9 +122,19 @@ module cpu_top(
 
         .alu_op(alu_op),
         .reg_write(reg_write),
-        .alu_src(alu_src)
+        .alu_src(alu_src),
+	.mem_read(mem_read),
+        .mem_write(mem_write),
+        .mem_to_reg(mem_to_reg),
+	.branch(branch),
+	.jump(jump)
 
     );
+
+	assign writeback_data =
+    jump       ? (pc + 32'd4) :
+    mem_to_reg ? dmem_read_data
+                 : alu_result;
 
     // Register File
 
@@ -123,7 +146,7 @@ module cpu_top(
         .rs2(rs2),
         .rd(rd),
 
-        .rd_data(alu_result),
+        .rd_data(writeback_data),
         .we(reg_write),
 
         .rs1_data(rs1_data),
@@ -150,6 +173,43 @@ module cpu_top(
         .result(alu_result)
 
     );
+
+	//--------------------------------------------------
+	// Branch Decision Logic
+	//--------------------------------------------------
+
+	logic branch_taken;
+
+	assign branch_taken =
+	    branch &&
+	    (
+	        (funct3 == 3'b000 && rs1_data == rs2_data) || // BEQ
+	        (funct3 == 3'b001 && rs1_data != rs2_data)    // BNE
+	    );
+
+	//--------------------------------------------------
+	// Next PC Logic
+	//--------------------------------------------------
+
+	assign next_pc =
+	    jump         ? (pc + imm) :
+	    branch_taken ? (pc + imm) :
+        	           (pc + 32'd4);	
+	
+	// Data Memeory
+	dmem dmem_inst(
+
+    	.clk(clk),
+
+    	.addr(alu_result),
+
+    	.write_data(rs2_data),
+
+    	.mem_write(mem_write),
+
+    	.read_data(dmem_read_data)
+
+	);
 	assign debug_pc         = pc;
 	assign debug_instr      = instr;
 	assign debug_alu_result = alu_result;

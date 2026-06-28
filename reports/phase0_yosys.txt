@@ -1,0 +1,837 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2025  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+
+-- Executing script file `scripts/synth_cpu.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/cpu/alu.sv
+Parsing SystemVerilog input from `rtl/cpu/alu.sv' to AST representation.
+Generating RTLIL representation for module `\alu'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/cpu/control_unit.sv
+Parsing SystemVerilog input from `rtl/cpu/control_unit.sv' to AST representation.
+Generating RTLIL representation for module `\control_unit'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/cpu/cpu_top.sv
+Parsing SystemVerilog input from `rtl/cpu/cpu_top.sv' to AST representation.
+Generating RTLIL representation for module `\cpu_top'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: rtl/cpu/decoder.sv
+Parsing SystemVerilog input from `rtl/cpu/decoder.sv' to AST representation.
+Generating RTLIL representation for module `\decoder'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: rtl/cpu/dmem.sv
+Parsing SystemVerilog input from `rtl/cpu/dmem.sv' to AST representation.
+Generating RTLIL representation for module `\dmem'.
+Successfully finished Verilog frontend.
+
+6. Executing Verilog-2005 frontend: rtl/cpu/imem.sv
+Parsing SystemVerilog input from `rtl/cpu/imem.sv' to AST representation.
+Generating RTLIL representation for module `\imem'.
+Successfully finished Verilog frontend.
+
+7. Executing Verilog-2005 frontend: rtl/cpu/imm_gen.sv
+Parsing SystemVerilog input from `rtl/cpu/imm_gen.sv' to AST representation.
+Generating RTLIL representation for module `\imm_gen'.
+Successfully finished Verilog frontend.
+
+8. Executing Verilog-2005 frontend: rtl/cpu/pc.sv
+Parsing SystemVerilog input from `rtl/cpu/pc.sv' to AST representation.
+Generating RTLIL representation for module `\pc'.
+Successfully finished Verilog frontend.
+
+9. Executing Verilog-2005 frontend: rtl/cpu/regfile.sv
+Parsing SystemVerilog input from `rtl/cpu/regfile.sv' to AST representation.
+Generating RTLIL representation for module `\regfile'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+10.1. Analyzing design hierarchy..
+Top module:  \cpu_top
+Used module:     \dmem
+Used module:     \alu
+Used module:     \regfile
+Used module:     \control_unit
+Used module:     \imm_gen
+Used module:     \decoder
+Used module:     \imem
+Used module:     \pc
+
+10.2. Analyzing design hierarchy..
+Top module:  \cpu_top
+Used module:     \dmem
+Used module:     \alu
+Used module:     \regfile
+Used module:     \control_unit
+Used module:     \imm_gen
+Used module:     \decoder
+Used module:     \imem
+Used module:     \pc
+Removed 0 unused modules.
+
+11. Executing PROC pass (convert processes to netlists).
+
+11.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/cpu/regfile.sv:33$867 in module regfile.
+Marked 1 switch rules as full_case in process $proc$rtl/cpu/pc.sv:13$825 in module pc.
+Marked 1 switch rules as full_case in process $proc$rtl/cpu/imm_gen.sv:0$824 in module imm_gen.
+Marked 1 switch rules as full_case in process $proc$rtl/cpu/dmem.sv:34$288 in module dmem.
+Marked 4 switch rules as full_case in process $proc$rtl/cpu/control_unit.sv:0$7 in module control_unit.
+Marked 1 switch rules as full_case in process $proc$rtl/cpu/alu.sv:0$1 in module alu.
+Removed a total of 0 dead cases.
+
+11.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 311 assignments to connections.
+
+11.4. Executing PROC_INIT pass (extract init attributes).
+
+11.5. Executing PROC_ARST pass (detect async resets in processes).
+
+11.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~9 debug messages>
+
+11.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+Creating decoders for process `\regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+     1/3: $1$memwr$\regs$rtl/cpu/regfile.sv:36$860_EN[31:0]$875
+     2/3: $1$memwr$\regs$rtl/cpu/regfile.sv:36$860_DATA[31:0]$874
+     3/3: $1$memwr$\regs$rtl/cpu/regfile.sv:36$860_ADDR[4:0]$873
+Creating decoders for process `\pc.$proc$rtl/cpu/pc.sv:13$825'.
+     1/1: $0\pc_out[31:0]
+Creating decoders for process `\imm_gen.$proc$rtl/cpu/imm_gen.sv:0$824'.
+     1/1: $1\imm[31:0]
+Creating decoders for process `\imem.$proc$rtl/cpu/imem.sv:0$820'.
+Creating decoders for process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+Creating decoders for process `\dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+     1/3: $1$memwr$\mem$rtl/cpu/dmem.sv:37$286_EN[31:0]$294
+     2/3: $1$memwr$\mem$rtl/cpu/dmem.sv:37$286_DATA[31:0]$293
+     3/3: $1$memwr$\mem$rtl/cpu/dmem.sv:37$286_ADDR[7:0]$292
+Creating decoders for process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+     1/11: $4\alu_op[2:0]
+     2/11: $3\alu_op[2:0]
+     3/11: $2\alu_op[2:0]
+     4/11: $1\alu_op[2:0]
+     5/11: $1\alu_src[0:0]
+     6/11: $1\reg_write[0:0]
+     7/11: $1\jump[0:0]
+     8/11: $1\branch[0:0]
+     9/11: $1\mem_to_reg[0:0]
+    10/11: $1\mem_write[0:0]
+    11/11: $1\mem_read[0:0]
+Creating decoders for process `\alu.$proc$rtl/cpu/alu.sv:0$1'.
+     1/1: $1\result[31:0]
+
+11.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\regfile.$unnamed_block$827.i' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$828_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$829_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$830_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$831_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$832_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$833_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$834_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$835_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$836_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$837_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$838_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$839_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$840_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$841_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$842_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$843_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$844_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$845_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$846_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$847_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$848_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$849_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$850_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$851_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$852_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$853_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$854_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$855_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$856_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$857_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$858_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:27$859_EN' from process `\regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+No latch inferred for signal `\imm_gen.\imm' from process `\imm_gen.$proc$rtl/cpu/imm_gen.sv:0$824'.
+No latch inferred for signal `\imem.$memwr$\mem$rtl/cpu/imem.sv:52$813_EN' from process `\imem.$proc$rtl/cpu/imem.sv:0$820'.
+No latch inferred for signal `\imem.$memwr$\mem$rtl/cpu/imem.sv:55$814_EN' from process `\imem.$proc$rtl/cpu/imem.sv:0$820'.
+No latch inferred for signal `\imem.$memwr$\mem$rtl/cpu/imem.sv:58$815_EN' from process `\imem.$proc$rtl/cpu/imem.sv:0$820'.
+No latch inferred for signal `\dmem.$unnamed_block$27.i' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$28_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$29_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$30_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$31_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$32_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$33_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$34_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$35_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$36_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$37_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$38_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$39_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$40_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$41_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$42_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$43_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$44_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$45_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$46_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$47_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$48_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$49_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$50_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$51_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$52_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$53_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$54_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$55_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$56_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$57_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$58_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$59_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$60_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$61_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$62_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$63_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$64_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$65_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$66_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$67_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$68_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$69_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$70_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$71_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$72_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$73_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$74_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$75_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$76_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$77_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$78_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$79_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$80_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$81_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$82_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$83_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$84_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$85_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$86_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$87_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$88_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$89_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$90_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$91_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$92_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$93_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$94_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$95_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$96_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$97_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$98_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$99_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$100_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$101_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$102_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$103_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$104_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$105_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$106_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$107_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$108_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$109_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$110_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$111_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$112_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$113_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$114_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$115_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$116_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$117_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$118_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$119_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$120_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$121_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$122_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$123_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$124_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$125_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$126_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$127_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$128_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$129_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$130_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$131_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$132_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$133_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$134_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$135_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$136_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$137_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$138_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$139_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$140_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$141_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$142_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$143_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$144_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$145_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$146_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$147_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$148_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$149_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$150_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$151_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$152_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$153_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$154_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$155_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$156_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$157_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$158_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$159_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$160_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$161_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$162_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$163_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$164_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$165_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$166_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$167_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$168_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$169_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$170_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$171_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$172_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$173_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$174_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$175_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$176_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$177_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$178_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$179_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$180_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$181_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$182_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$183_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$184_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$185_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$186_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$187_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$188_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$189_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$190_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$191_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$192_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$193_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$194_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$195_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$196_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$197_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$198_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$199_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$200_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$201_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$202_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$203_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$204_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$205_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$206_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$207_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$208_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$209_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$210_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$211_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$212_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$213_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$214_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$215_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$216_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$217_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$218_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$219_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$220_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$221_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$222_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$223_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$224_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$225_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$226_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$227_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$228_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$229_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$230_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$231_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$232_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$233_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$234_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$235_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$236_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$237_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$238_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$239_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$240_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$241_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$242_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$243_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$244_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$245_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$246_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$247_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$248_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$249_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$250_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$251_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$252_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$253_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$254_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$255_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$256_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$257_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$258_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$259_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$260_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$261_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$262_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$263_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$264_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$265_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$266_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$267_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$268_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$269_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$270_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$271_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$272_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$273_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$274_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$275_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$276_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$277_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$278_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$279_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$280_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$281_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$282_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:21$283_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:24$284_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:25$285_EN' from process `\dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+No latch inferred for signal `\control_unit.\alu_op' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\reg_write' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\alu_src' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\mem_read' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\mem_write' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\mem_to_reg' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\branch' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\control_unit.\jump' from process `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+No latch inferred for signal `\alu.\result' from process `\alu.$proc$rtl/cpu/alu.sv:0$1'.
+
+11.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:36$860_ADDR' using process `\regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+  created $dff cell `$procdff$1067' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:36$860_DATA' using process `\regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+  created $dff cell `$procdff$1068' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$rtl/cpu/regfile.sv:36$860_EN' using process `\regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+  created $dff cell `$procdff$1069' with positive edge clock.
+Creating register for signal `\pc.\pc_out' using process `\pc.$proc$rtl/cpu/pc.sv:13$825'.
+  created $dff cell `$procdff$1070' with positive edge clock.
+Creating register for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:37$286_ADDR' using process `\dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+  created $dff cell `$procdff$1071' with positive edge clock.
+Creating register for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:37$286_DATA' using process `\dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+  created $dff cell `$procdff$1072' with positive edge clock.
+Creating register for signal `\dmem.$memwr$\mem$rtl/cpu/dmem.sv:37$286_EN' using process `\dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+  created $dff cell `$procdff$1073' with positive edge clock.
+
+11.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `regfile.$proc$rtl/cpu/regfile.sv:0$911'.
+Found and cleaned up 1 empty switch in `\regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+Removing empty process `regfile.$proc$rtl/cpu/regfile.sv:33$867'.
+Found and cleaned up 1 empty switch in `\pc.$proc$rtl/cpu/pc.sv:13$825'.
+Removing empty process `pc.$proc$rtl/cpu/pc.sv:13$825'.
+Found and cleaned up 1 empty switch in `\imm_gen.$proc$rtl/cpu/imm_gen.sv:0$824'.
+Removing empty process `imm_gen.$proc$rtl/cpu/imm_gen.sv:0$824'.
+Removing empty process `imem.$proc$rtl/cpu/imem.sv:0$820'.
+Removing empty process `dmem.$proc$rtl/cpu/dmem.sv:0$553'.
+Found and cleaned up 1 empty switch in `\dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+Removing empty process `dmem.$proc$rtl/cpu/dmem.sv:34$288'.
+Found and cleaned up 4 empty switches in `\control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+Removing empty process `control_unit.$proc$rtl/cpu/control_unit.sv:0$7'.
+Found and cleaned up 1 empty switch in `\alu.$proc$rtl/cpu/alu.sv:0$1'.
+Removing empty process `alu.$proc$rtl/cpu/alu.sv:0$1'.
+Cleaned up 9 empty switches.
+
+11.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile.
+<suppressed ~3 debug messages>
+Optimizing module pc.
+Optimizing module imm_gen.
+Optimizing module imem.
+Optimizing module dmem.
+Optimizing module decoder.
+Optimizing module cpu_top.
+<suppressed ~1 debug messages>
+Optimizing module control_unit.
+<suppressed ~2 debug messages>
+Optimizing module alu.
+<suppressed ~1 debug messages>
+
+12. Executing OPT pass (performing simple optimizations).
+
+12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile.
+Optimizing module pc.
+Optimizing module imm_gen.
+Optimizing module imem.
+Optimizing module dmem.
+Optimizing module decoder.
+Optimizing module cpu_top.
+Optimizing module control_unit.
+Optimizing module alu.
+
+12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile'.
+Finding identical cells in module `\pc'.
+Finding identical cells in module `\imm_gen'.
+Finding identical cells in module `\imem'.
+Finding identical cells in module `\dmem'.
+Finding identical cells in module `\decoder'.
+Finding identical cells in module `\cpu_top'.
+<suppressed ~6 debug messages>
+Finding identical cells in module `\control_unit'.
+<suppressed ~45 debug messages>
+Finding identical cells in module `\alu'.
+Removed a total of 17 cells.
+
+12.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \pc..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \imm_gen..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \imem..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \dmem..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \decoder..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \cpu_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \control_unit..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$1013.
+    dead port 2/2 on $mux $procmux$999.
+    dead port 2/2 on $mux $procmux$997.
+    dead port 2/2 on $mux $procmux$982.
+Running muxtree optimizer on module \alu..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 4 multiplexer ports.
+<suppressed ~22 debug messages>
+
+12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile.
+    Consolidated identical input bits for $mux cell $procmux$946:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$procmux$946_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$946_Y [0]
+      New connections: $procmux$946_Y [31:1] = { $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] $procmux$946_Y [0] }
+  Optimizing cells in module \regfile.
+  Optimizing cells in module \pc.
+  Optimizing cells in module \imm_gen.
+  Optimizing cells in module \imem.
+  Optimizing cells in module \dmem.
+    Consolidated identical input bits for $mux cell $procmux$964:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$procmux$964_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$964_Y [0]
+      New connections: $procmux$964_Y [31:1] = { $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] $procmux$964_Y [0] }
+  Optimizing cells in module \dmem.
+  Optimizing cells in module \decoder.
+  Optimizing cells in module \cpu_top.
+  Optimizing cells in module \control_unit.
+    New ctrl vector for $pmux cell $procmux$1026: $auto$opt_reduce.cc:137:opt_pmux$1077
+    New ctrl vector for $pmux cell $procmux$1031: $auto$opt_reduce.cc:137:opt_pmux$1079
+  Optimizing cells in module \control_unit.
+  Optimizing cells in module \alu.
+Performed a total of 4 changes.
+
+12.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile'.
+Finding identical cells in module `\pc'.
+Finding identical cells in module `\imm_gen'.
+Finding identical cells in module `\imem'.
+Finding identical cells in module `\dmem'.
+Finding identical cells in module `\decoder'.
+Finding identical cells in module `\cpu_top'.
+Finding identical cells in module `\control_unit'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `\alu'.
+Removed a total of 1 cells.
+
+12.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$1070 ($dff) from module pc (D = \next_pc, Q = \pc_out, rval = 0).
+
+12.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile..
+Finding unused cells or wires in module \pc..
+Finding unused cells or wires in module \imm_gen..
+Finding unused cells or wires in module \imem..
+Finding unused cells or wires in module \dmem..
+Finding unused cells or wires in module \decoder..
+Finding unused cells or wires in module \cpu_top..
+Finding unused cells or wires in module \control_unit..
+Finding unused cells or wires in module \alu..
+Removed 7 unused cells and 683 unused wires.
+<suppressed ~15 debug messages>
+
+12.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module alu.
+Optimizing module control_unit.
+Optimizing module cpu_top.
+Optimizing module decoder.
+Optimizing module dmem.
+Optimizing module imem.
+Optimizing module imm_gen.
+Optimizing module pc.
+Optimizing module regfile.
+
+12.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+12.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \alu..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \control_unit..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \cpu_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \decoder..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \dmem..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \imem..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \imm_gen..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \pc..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \regfile..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~20 debug messages>
+
+12.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \alu.
+  Optimizing cells in module \control_unit.
+  Optimizing cells in module \cpu_top.
+  Optimizing cells in module \decoder.
+  Optimizing cells in module \dmem.
+  Optimizing cells in module \imem.
+  Optimizing cells in module \imm_gen.
+  Optimizing cells in module \pc.
+  Optimizing cells in module \regfile.
+Performed a total of 0 changes.
+
+12.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\alu'.
+Finding identical cells in module `\control_unit'.
+Finding identical cells in module `\cpu_top'.
+Finding identical cells in module `\decoder'.
+Finding identical cells in module `\dmem'.
+Finding identical cells in module `\imem'.
+Finding identical cells in module `\imm_gen'.
+Finding identical cells in module `\pc'.
+Finding identical cells in module `\regfile'.
+Removed a total of 0 cells.
+
+12.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \alu..
+Finding unused cells or wires in module \control_unit..
+Finding unused cells or wires in module \cpu_top..
+Finding unused cells or wires in module \decoder..
+Finding unused cells or wires in module \dmem..
+Finding unused cells or wires in module \imem..
+Finding unused cells or wires in module \imm_gen..
+Finding unused cells or wires in module \pc..
+Finding unused cells or wires in module \regfile..
+
+12.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module alu.
+Optimizing module control_unit.
+Optimizing module cpu_top.
+Optimizing module decoder.
+Optimizing module dmem.
+Optimizing module imem.
+Optimizing module imm_gen.
+Optimizing module pc.
+Optimizing module regfile.
+
+12.16. Finished OPT passes. (There is nothing left to do.)
+
+13. Executing FLATTEN pass (flatten design).
+Deleting now unused module alu.
+Deleting now unused module control_unit.
+Deleting now unused module decoder.
+Deleting now unused module dmem.
+Deleting now unused module imem.
+Deleting now unused module imm_gen.
+Deleting now unused module pc.
+Deleting now unused module regfile.
+<suppressed ~8 debug messages>
+
+14. Executing OPT pass (performing simple optimizations).
+
+14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module cpu_top.
+
+14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\cpu_top'.
+<suppressed ~18 debug messages>
+Removed a total of 6 cells.
+
+14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \cpu_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~19 debug messages>
+
+14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \cpu_top.
+Performed a total of 0 changes.
+
+14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\cpu_top'.
+Removed a total of 0 cells.
+
+14.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \cpu_top..
+Removed 0 unused cells and 5 unused wires.
+<suppressed ~1 debug messages>
+
+14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module cpu_top.
+
+14.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \cpu_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~19 debug messages>
+
+14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \cpu_top.
+Performed a total of 0 changes.
+
+14.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\cpu_top'.
+Removed a total of 0 cells.
+
+14.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \cpu_top..
+
+14.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module cpu_top.
+
+14.16. Finished OPT passes. (There is nothing left to do.)
+
+15. Printing statistics.
+
+=== cpu_top ===
+
+   Number of wires:                134
+   Number of wire bits:           1888
+   Number of public wires:          85
+   Number of public wire bits:    1357
+   Number of ports:                 10
+   Number of port bits:            200
+   Number of memories:               3
+   Number of memory bits:        17408
+   Number of processes:              0
+   Number of cells:                373
+     $add                            3
+     $and                            1
+     $eq                            16
+     $logic_and                      4
+     $logic_not                      4
+     $logic_or                       1
+     $meminit_v2                   293
+     $memrd                          7
+     $memwr_v2                       2
+     $mux                           20
+     $ne                             1
+     $or                             1
+     $pmux                           5
+     $reduce_bool                    1
+     $reduce_or                      3
+     $scopeinfo                      8
+     $sdff                           1
+     $sub                            1
+     $xor                            1
+
+16. Executing Verilog backend.
+
+16.1. Executing BMUXMAP pass.
+
+16.2. Executing DEMUXMAP pass.
+Dumping module `\cpu_top'.
+
+End of script. Logfile hash: 61743f0be2, CPU: user 0.15s system 0.02s, MEM: 20.02 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 33% 10x read_verilog (0 sec), 17% 7x opt_expr (0 sec), ...

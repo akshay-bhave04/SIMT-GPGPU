@@ -1,0 +1,26 @@
+#------------------------------------------
+# Phase 1E - Vector Core Synthesis
+#------------------------------------------
+
+read_verilog -sv rtl/gpu/vector_alu.sv
+read_verilog -sv rtl/gpu/vector_regfile.sv
+read_verilog -sv rtl/gpu/vector_decoder.sv
+read_verilog -sv rtl/gpu/vector_core.sv
+
+hierarchy -check -top vector_core
+
+proc
+opt
+
+memory
+opt
+
+fsm
+opt
+
+techmap
+opt
+
+stat
+
+write_verilog synth/vector_core_netlist.v

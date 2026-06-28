@@ -19,6 +19,9 @@ class alignas(VL_CACHE_LINE_BYTES) Vcpu_top___024root final : public VerilatedMo
     VL_OUT8(debug_rd,4,0);
     VL_OUT8(debug_reg_write,0,0);
     CData/*0:0*/ cpu_top__DOT__reg_write;
+    CData/*0:0*/ cpu_top__DOT__mem_write;
+    CData/*0:0*/ cpu_top__DOT__mem_to_reg;
+    CData/*0:0*/ cpu_top__DOT__jump;
     CData/*0:0*/ __VstlFirstIteration;
     CData/*0:0*/ __Vtrigprevexpr___TOP__clk__0;
     CData/*0:0*/ __VactContinue;
@@ -29,10 +32,13 @@ class alignas(VL_CACHE_LINE_BYTES) Vcpu_top___024root final : public VerilatedMo
     VL_OUT(debug_x2,31,0);
     VL_OUT(debug_x3,31,0);
     IData/*31:0*/ cpu_top__DOT__pc;
+    IData/*31:0*/ cpu_top__DOT__next_pc;
+    IData/*31:0*/ cpu_top__DOT__rs2_data;
     IData/*31:0*/ cpu_top__DOT__alu_result;
     IData/*31:0*/ __VactIterCount;
     VlUnpacked<IData/*31:0*/, 256> cpu_top__DOT__imem_inst__DOT__mem;
     VlUnpacked<IData/*31:0*/, 32> cpu_top__DOT__regfile_inst__DOT__regs;
+    VlUnpacked<IData/*31:0*/, 256> cpu_top__DOT__dmem_inst__DOT__mem;
     VlTriggerVec<1> __VstlTriggered;
     VlTriggerVec<1> __VactTriggered;
     VlTriggerVec<1> __VnbaTriggered;
