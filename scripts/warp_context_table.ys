@@ -1,0 +1,9 @@
+read_verilog -sv rtl/gpu/warp_context_table.sv
+
+hierarchy -top warp_context_table
+
+proc
+opt
+
+check
+stat
