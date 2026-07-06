@@ -1,0 +1,9 @@
+read_verilog -sv rtl/gpu/warp_scheduler.sv
+
+hierarchy -top warp_scheduler
+
+proc
+opt
+
+check
+stat
