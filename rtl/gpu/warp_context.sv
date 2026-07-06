@@ -1,21 +1,42 @@
 `timescale 1ns/1ps
 
-import gpu_pkg::*;
+module warp_context #(
 
-module warp_context (
+    parameter integer NUM_LANES = 8,
+    parameter integer WARP_ID_WIDTH = 2
+
+)(
 
     input  logic clk,
     input  logic rst,
 
     input  logic write_enable,
 
-    input  warp_context_t context_in,
+    // Context Inputs
+    input  logic                        valid_in,
+    input  logic                        halted_in,
+    input  logic [WARP_ID_WIDTH-1:0]    warp_id_in,
+    input  logic [31:0]                 pc_in,
+    input  logic [NUM_LANES-1:0]        active_mask_in,
 
-    output warp_context_t context_out
+    // Context Outputs
+    output logic                        valid_out,
+    output logic                        halted_out,
+    output logic [WARP_ID_WIDTH-1:0]    warp_id_out,
+    output logic [31:0]                 pc_out,
+    output logic [NUM_LANES-1:0]        active_mask_out
 
 );
 
-    warp_context_t context_reg;
+    //------------------------------------------------------------
+    // Context Registers
+    //------------------------------------------------------------
+
+    logic                        valid_reg;
+    logic                        halted_reg;
+    logic [WARP_ID_WIDTH-1:0]    warp_id_reg;
+    logic [31:0]                 pc_reg;
+    logic [NUM_LANES-1:0]        active_mask_reg;
 
     //------------------------------------------------------------
     // Sequential Logic
@@ -25,16 +46,20 @@ module warp_context (
 
         if (rst) begin
 
-            context_reg.valid       <= 1'b0;
-            context_reg.halted      <= 1'b0;
-            context_reg.warp_id     <= '0;
-            context_reg.pc          <= 32'h00000000;
-            context_reg.active_mask <= {NUM_LANES{1'b1}};
+            valid_reg       <= 1'b0;
+            halted_reg      <= 1'b0;
+            warp_id_reg     <= '0;
+            pc_reg          <= 32'h00000000;
+            active_mask_reg <= {NUM_LANES{1'b1}};
 
         end
         else if (write_enable) begin
 
-            context_reg <= context_in;
+            valid_reg       <= valid_in;
+            halted_reg      <= halted_in;
+            warp_id_reg     <= warp_id_in;
+            pc_reg          <= pc_in;
+            active_mask_reg <= active_mask_in;
 
         end
 
@@ -44,6 +69,10 @@ module warp_context (
     // Outputs
     //------------------------------------------------------------
 
-    assign context_out = context_reg;
+    assign valid_out       = valid_reg;
+    assign halted_out      = halted_reg;
+    assign warp_id_out     = warp_id_reg;
+    assign pc_out          = pc_reg;
+    assign active_mask_out = active_mask_reg;
 
 endmodule

@@ -1,32 +1,69 @@
 `timescale 1ns/1ps
 
-import gpu_pkg::*;
-
 module tb_warp_context;
+
+    //------------------------------------------------------------
+    // Parameters
+    //------------------------------------------------------------
+
+    localparam NUM_LANES     = 8;
+    localparam WARP_ID_WIDTH = 2;
+
+    //------------------------------------------------------------
+    // Clock & Reset
+    //------------------------------------------------------------
 
     logic clk;
     logic rst;
     logic write_enable;
 
-    warp_context_t context_in;
-    warp_context_t context_out;
+    //------------------------------------------------------------
+    // Inputs to DUT
+    //------------------------------------------------------------
+
+    logic                        valid_in;
+    logic                        halted_in;
+    logic [WARP_ID_WIDTH-1:0]    warp_id_in;
+    logic [31:0]                 pc_in;
+    logic [NUM_LANES-1:0]        active_mask_in;
+
+    //------------------------------------------------------------
+    // Outputs from DUT
+    //------------------------------------------------------------
+
+    logic                        valid_out;
+    logic                        halted_out;
+    logic [WARP_ID_WIDTH-1:0]    warp_id_out;
+    logic [31:0]                 pc_out;
+    logic [NUM_LANES-1:0]        active_mask_out;
 
     //------------------------------------------------------------
     // DUT
     //------------------------------------------------------------
 
-    warp_context dut (
-
+    warp_context #(
+        .NUM_LANES(NUM_LANES),
+        .WARP_ID_WIDTH(WARP_ID_WIDTH)
+    ) dut (
         .clk(clk),
         .rst(rst),
         .write_enable(write_enable),
-        .context_in(context_in),
-        .context_out(context_out)
 
+        .valid_in(valid_in),
+        .halted_in(halted_in),
+        .warp_id_in(warp_id_in),
+        .pc_in(pc_in),
+        .active_mask_in(active_mask_in),
+
+        .valid_out(valid_out),
+        .halted_out(halted_out),
+        .warp_id_out(warp_id_out),
+        .pc_out(pc_out),
+        .active_mask_out(active_mask_out)
     );
 
     //------------------------------------------------------------
-    // Clock
+    // Clock Generation
     //------------------------------------------------------------
 
     initial begin
@@ -35,7 +72,16 @@ module tb_warp_context;
     end
 
     //------------------------------------------------------------
-    // Test
+    // Optional Waveform Dump
+    //------------------------------------------------------------
+
+    initial begin
+        $dumpfile("warp_context.vcd");
+        $dumpvars(0, tb_warp_context);
+    end
+
+    //------------------------------------------------------------
+    // Test Sequence
     //------------------------------------------------------------
 
     initial begin
@@ -44,23 +90,32 @@ module tb_warp_context;
         $display(" Warp Context Test");
         $display("----------------------------------------");
 
-        rst = 1;
+        //--------------------------------------------------------
+        // Initialize
+        //--------------------------------------------------------
+
+        rst          = 1;
         write_enable = 0;
-        context_in = '0;
+
+        valid_in       = 0;
+        halted_in      = 0;
+        warp_id_in     = 0;
+        pc_in          = 0;
+        active_mask_in = 0;
 
         repeat (2) @(posedge clk);
 
         rst = 0;
 
         //--------------------------------------------------------
-        // Test Write
+        // Write Context
         //--------------------------------------------------------
 
-        context_in.valid       = 1'b1;
-        context_in.halted      = 1'b0;
-        context_in.warp_id     = 2'd2;
-        context_in.pc          = 32'h00001000;
-        context_in.active_mask = 8'b11110000;
+        valid_in       = 1'b1;
+        halted_in      = 1'b0;
+        warp_id_in     = 2'd2;
+        pc_in          = 32'h00001000;
+        active_mask_in = 8'b11110000;
 
         write_enable = 1;
 
@@ -74,25 +129,25 @@ module tb_warp_context;
         // Verify
         //--------------------------------------------------------
 
-        assert(context_out.valid == 1'b1)
+        assert(valid_out == 1'b1)
             else $fatal("VALID mismatch");
 
-        assert(context_out.halted == 1'b0)
+        assert(halted_out == 1'b0)
             else $fatal("HALTED mismatch");
 
-        assert(context_out.warp_id == 2'd2)
+        assert(warp_id_out == 2'd2)
             else $fatal("Warp ID mismatch");
 
-        assert(context_out.pc == 32'h00001000)
+        assert(pc_out == 32'h00001000)
             else $fatal("PC mismatch");
 
-        assert(context_out.active_mask == 8'b11110000)
-            else $fatal("Mask mismatch");
+        assert(active_mask_out == 8'b11110000)
+            else $fatal("Active Mask mismatch");
 
         $display("PASS : Write Test");
 
         //--------------------------------------------------------
-        // Test Reset
+        // Reset Test
         //--------------------------------------------------------
 
         rst = 1;
@@ -103,16 +158,26 @@ module tb_warp_context;
 
         @(posedge clk);
 
-        assert(context_out.valid == 1'b0)
+        assert(valid_out == 1'b0)
             else $fatal("Reset VALID failed");
 
-        assert(context_out.pc == 32'h0)
+        assert(halted_out == 1'b0)
+            else $fatal("Reset HALTED failed");
+
+        assert(warp_id_out == 2'd0)
+            else $fatal("Reset Warp ID failed");
+
+        assert(pc_out == 32'h00000000)
             else $fatal("Reset PC failed");
 
-        assert(context_out.active_mask == 8'hFF)
-            else $fatal("Reset MASK failed");
+        assert(active_mask_out == 8'hFF)
+            else $fatal("Reset Active Mask failed");
 
         $display("PASS : Reset Test");
+
+        //--------------------------------------------------------
+        // Done
+        //--------------------------------------------------------
 
         $display("----------------------------------------");
         $display("All Warp Context Tests Passed");
