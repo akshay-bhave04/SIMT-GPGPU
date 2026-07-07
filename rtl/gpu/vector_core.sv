@@ -11,16 +11,26 @@ module vector_core
     input logic rst,
 
     input logic [31:0] instr,
-
+    input logic [LANES*WIDTH-1:0] rs1_data,
+    input logic [LANES*WIDTH-1:0] rs2_data,
     input logic we_init,
     input logic [$clog2(NUM_REGS)-1:0] init_addr,
     input logic [LANES*WIDTH-1:0] init_data,
     input logic [LANES-1:0] active_mask,
+    input logic [LANES*WIDTH-1:0] debug_v0_in,
+    input logic [LANES*WIDTH-1:0] debug_v1_in,
+    input logic [LANES*WIDTH-1:0] debug_v2_in,
+    input logic [LANES*WIDTH-1:0] debug_v3_in,
 
+    output logic [$clog2(NUM_REGS)-1:0] rf_rd,
+    output logic rf_we,
+    output logic [LANES*WIDTH-1:0] rf_wdata,
     output logic [LANES*WIDTH-1:0] debug_v0,
     output logic [LANES*WIDTH-1:0] debug_v1,
     output logic [LANES*WIDTH-1:0] debug_v2,
-    output logic [LANES*WIDTH-1:0] debug_v3
+    output logic [LANES*WIDTH-1:0] debug_v3,
+    output logic [$clog2(NUM_REGS)-1:0] rf_rs1,
+    output logic [$clog2(NUM_REGS)-1:0] rf_rs2
 );
 
 logic vector_enable;
@@ -31,16 +41,7 @@ logic [4:0] vs1;
 logic [4:0] vs2;
 logic [4:0] vd;
 
-logic [LANES*WIDTH-1:0] rs1_data;
-logic [LANES*WIDTH-1:0] rs2_data;
 logic [LANES*WIDTH-1:0] alu_result;
-
-logic [$clog2(NUM_REGS)-1:0] rf_rs1;
-logic [$clog2(NUM_REGS)-1:0] rf_rs2;
-logic [$clog2(NUM_REGS)-1:0] rf_rd;
-
-logic rf_we;
-logic [LANES*WIDTH-1:0] rf_wdata;
 
 assign rf_rs1 = vs1[$clog2(NUM_REGS)-1:0];
 assign rf_rs2 = vs2[$clog2(NUM_REGS)-1:0];
@@ -49,7 +50,7 @@ assign rf_rd = we_init ?
                init_addr :
                vd[$clog2(NUM_REGS)-1:0];
 
-assign rf_we = we_init ? 1'b1 : vector_write;
+assign rf_we = we_init | vector_write;
 
 logic [LANES*WIDTH-1:0] masked_result;
 
@@ -75,22 +76,6 @@ vector_decoder decoder(
     .vd(vd)
 );
 
-vector_regfile #(
-    .LANES(LANES),
-    .WIDTH(WIDTH),
-    .NUM_REGS(NUM_REGS)
-)
-vrf(
-    .clk(clk),
-    .rs1(rf_rs1),
-    .rs2(rf_rs2),
-    .rd(rf_rd),
-    .we(rf_we),
-    .rd_data(rf_wdata),
-    .rs1_data(rs1_data),
-    .rs2_data(rs2_data)
-);
-
 vector_alu #(
     .LANES(LANES),
     .WIDTH(WIDTH)
@@ -102,9 +87,9 @@ valu(
     .result(alu_result)
 );
 
-assign debug_v0 = vrf.regs[0];
-assign debug_v1 = vrf.regs[1];
-assign debug_v2 = vrf.regs[2];
-assign debug_v3 = vrf.regs[3];
+assign debug_v0 = debug_v0_in;
+assign debug_v1 = debug_v1_in;
+assign debug_v2 = debug_v2_in;
+assign debug_v3 = debug_v3_in;
 
 endmodule
