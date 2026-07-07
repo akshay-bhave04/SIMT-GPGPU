@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "rtl/gpu/include/gpu_defs.svh"
 
 module vector_imem
 #(
@@ -9,7 +10,7 @@ module vector_imem
     output logic [31:0] instr
 );
 
-logic [31:0] mem [0:DEPTH-1];
+logic [XLEN-1:0] mem [0:DEPTH-1];
 
 initial begin
 

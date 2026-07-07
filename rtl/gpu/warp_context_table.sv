@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-
+`include "rtl/gpu/include/gpu_defs.svh"
 module warp_context_table #(
 
     parameter integer NUM_WARPS      = 4,
@@ -19,21 +19,28 @@ module warp_context_table #(
 
     output logic                     valid_out,
     output logic                     halted_out,
-    output logic [31:0]              pc_out,
+    output logic [XLEN-1:0]              pc_out,
     output logic [NUM_LANES-1:0]     active_mask_out,
 
+   //------------------------------------------------------------
+   // Programming Interface
+   //------------------------------------------------------------
+
+	input logic                     prog_write_enable,
+	input logic [WARP_ID_WIDTH-1:0] prog_warp_id,
+
+	input logic                     prog_valid,
+	input logic                     prog_halted,
+	input logic [XLEN-1:0]              prog_pc,
+	input logic [NUM_LANES-1:0]     prog_active_mask,
     //------------------------------------------------------------
-    // Write Port
+    // Runtime Update Interface
     //------------------------------------------------------------
 
-    input  logic                     write_enable,
-    input  logic [WARP_ID_WIDTH-1:0] write_warp_id,
+	input logic                     exec_write_enable,
+	input logic [WARP_ID_WIDTH-1:0] exec_warp_id,
 
-    input  logic                     valid_in,
-    input  logic                     halted_in,
-    input  logic [31:0]              pc_in,
-    input  logic [NUM_LANES-1:0]     active_mask_in
-
+	input logic [XLEN-1:0]              exec_next_pc
 );
 
     //------------------------------------------------------------
@@ -42,7 +49,7 @@ module warp_context_table #(
 
     logic                    valid_mem       [0:NUM_WARPS-1];
     logic                    halted_mem      [0:NUM_WARPS-1];
-    logic [31:0]             pc_mem          [0:NUM_WARPS-1];
+    logic [XLEN-1:0]             pc_mem          [0:NUM_WARPS-1];
     logic [NUM_LANES-1:0]    active_mask_mem [0:NUM_WARPS-1];
 
     integer i;
@@ -65,15 +72,32 @@ module warp_context_table #(
             end
 
         end
-        else if (write_enable) begin
+        else begin
 
-            valid_mem[write_warp_id]       <= valid_in;
-            halted_mem[write_warp_id]      <= halted_in;
-            pc_mem[write_warp_id]          <= pc_in;
-            active_mask_mem[write_warp_id] <= active_mask_in;
+	    //--------------------------------------------------------
+	    // Runtime Update
+	    //--------------------------------------------------------
 
-        end
+	    if (exec_write_enable) begin
 
+	        pc_mem[exec_warp_id] <= exec_next_pc;
+
+	    end
+
+	    //--------------------------------------------------------
+	    // Programming
+	    //--------------------------------------------------------
+
+	    if (prog_write_enable) begin
+	
+	        valid_mem[prog_warp_id]       <= prog_valid;
+	        halted_mem[prog_warp_id]      <= prog_halted;
+	        pc_mem[prog_warp_id]          <= prog_pc;
+	        active_mask_mem[prog_warp_id] <= prog_active_mask;
+	
+	    end
+
+         end
     end
 
     //------------------------------------------------------------

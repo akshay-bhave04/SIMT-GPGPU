@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-
+`include "rtl/gpu/include/gpu_defs.svh"
 module warp_context #(
 
     parameter integer NUM_LANES = 8,
@@ -16,14 +16,14 @@ module warp_context #(
     input  logic                        valid_in,
     input  logic                        halted_in,
     input  logic [WARP_ID_WIDTH-1:0]    warp_id_in,
-    input  logic [31:0]                 pc_in,
+    input  logic [XLEN-1:0]                 pc_in,
     input  logic [NUM_LANES-1:0]        active_mask_in,
 
     // Context Outputs
     output logic                        valid_out,
     output logic                        halted_out,
     output logic [WARP_ID_WIDTH-1:0]    warp_id_out,
-    output logic [31:0]                 pc_out,
+    output logic [XLEN-1:0]                 pc_out,
     output logic [NUM_LANES-1:0]        active_mask_out
 
 );
@@ -35,7 +35,7 @@ module warp_context #(
     logic                        valid_reg;
     logic                        halted_reg;
     logic [WARP_ID_WIDTH-1:0]    warp_id_reg;
-    logic [31:0]                 pc_reg;
+    logic [XLEN-1:0]                 pc_reg;
     logic [NUM_LANES-1:0]        active_mask_reg;
 
     //------------------------------------------------------------

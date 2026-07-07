@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-
+`include "rtl/gpu/include/gpu_defs.svh"
 module vector_core
 #(
     parameter LANES = 8,
@@ -15,6 +15,7 @@ module vector_core
     input logic we_init,
     input logic [$clog2(NUM_REGS)-1:0] init_addr,
     input logic [LANES*WIDTH-1:0] init_data,
+    input logic [LANES-1:0] active_mask,
 
     output logic [LANES*WIDTH-1:0] debug_v0,
     output logic [LANES*WIDTH-1:0] debug_v1,
@@ -50,9 +51,19 @@ assign rf_rd = we_init ?
 
 assign rf_we = we_init ? 1'b1 : vector_write;
 
-assign rf_wdata = we_init ?
-                  init_data :
-                  alu_result;
+logic [LANES*WIDTH-1:0] masked_result;
+
+active_thread_mask #(
+    .NUM_LANES(LANES),
+    .DATA_WIDTH(WIDTH)
+) lane_mask (
+    .active_mask(active_mask),
+    .new_data(alu_result),
+    .old_data(rs1_data),      // temporary until full write-back redesign
+    .masked_data(masked_result)
+);
+
+assign rf_wdata = we_init ? init_data : masked_result;
 
 vector_decoder decoder(
     .instr(instr),
