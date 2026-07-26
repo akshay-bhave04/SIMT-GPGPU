@@ -24,13 +24,18 @@ module vector_core
 
     output logic [$clog2(NUM_REGS)-1:0] rf_rd,
     output logic rf_we,
+    output logic [3:0] dbg_op,
+    output logic [4:0] dbg_vs1,
+    output logic [4:0] dbg_vs2,
+    output logic [4:0] dbg_vd,
     output logic [LANES*WIDTH-1:0] rf_wdata,
     output logic [LANES*WIDTH-1:0] debug_v0,
     output logic [LANES*WIDTH-1:0] debug_v1,
     output logic [LANES*WIDTH-1:0] debug_v2,
     output logic [LANES*WIDTH-1:0] debug_v3,
     output logic [$clog2(NUM_REGS)-1:0] rf_rs1,
-    output logic [$clog2(NUM_REGS)-1:0] rf_rs2
+    output logic [$clog2(NUM_REGS)-1:0] rf_rs2,
+    output logic [LANES*WIDTH-1:0] dbg_alu_result
 );
 
 logic vector_enable;
@@ -91,5 +96,10 @@ assign debug_v0 = debug_v0_in;
 assign debug_v1 = debug_v1_in;
 assign debug_v2 = debug_v2_in;
 assign debug_v3 = debug_v3_in;
+assign dbg_alu_result = alu_result;
+assign dbg_op  = alu_op;
+assign dbg_vs1 = vs1;
+assign dbg_vs2 = vs2;
+assign dbg_vd  = vd;
 
 endmodule

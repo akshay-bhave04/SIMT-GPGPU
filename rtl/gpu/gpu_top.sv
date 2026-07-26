@@ -78,6 +78,11 @@ logic halted_out;
 logic [XLEN-1:0] pc_out;
 logic [LANES-1:0] active_mask_out;
 logic [XLEN-1:0] next_pc_unused;
+logic [$clog2(NUM_REGS)-1:0] dbg_rf_rs1;
+logic [$clog2(NUM_REGS)-1:0] dbg_rf_rs2;
+logic [$clog2(NUM_REGS)-1:0] dbg_rf_rd;
+logic                        dbg_rf_we;
+logic [LANES*WIDTH-1:0]      dbg_rf_wdata;
 warp_context_table
 #(
     .NUM_WARPS(NUM_WARPS),
@@ -148,11 +153,25 @@ processor
     .next_pc(next_pc_unused),
 
     .current_instruction(instruction),
-
+    .warp_id(active_warp),
     .debug_v0(debug_v0),
     .debug_v1(debug_v1),
     .debug_v2(debug_v2),
-    .debug_v3(debug_v3)
+    .debug_v3(debug_v3),
+.dbg_rf_rs1(dbg_rf_rs1),
+.dbg_rf_rs2(dbg_rf_rs2),
+.dbg_rf_rd (dbg_rf_rd),
+.dbg_rf_we (dbg_rf_we),
+.dbg_rf_wdata(dbg_rf_wdata)
 );
+
+always @(posedge clk) begin
+    if (start)
+        $display(
+            "EXEC UPDATE: warp=%0d next_pc=%08h",
+            active_warp,
+            next_pc_unused
+        );
+end
 
 endmodule

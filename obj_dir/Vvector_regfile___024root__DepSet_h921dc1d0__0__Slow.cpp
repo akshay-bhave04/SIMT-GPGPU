@@ -6,6 +6,18 @@
 #include "Vvector_regfile__Syms.h"
 #include "Vvector_regfile___024root.h"
 
+VL_ATTR_COLD void Vvector_regfile_vector_regfile___eval_initial__TOP__vector_regfile(Vvector_regfile_vector_regfile* vlSelf);
+
+VL_ATTR_COLD void Vvector_regfile___024root___eval_initial(Vvector_regfile___024root* vlSelf) {
+    (void)vlSelf;  // Prevent unused variable warning
+    Vvector_regfile__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_regfile___024root___eval_initial\n"); );
+    auto& vlSelfRef = std::ref(*vlSelf).get();
+    // Body
+    Vvector_regfile_vector_regfile___eval_initial__TOP__vector_regfile((&vlSymsp->TOP__vector_regfile));
+    vlSelfRef.__Vtrigprevexpr___TOP__clk__0 = vlSelfRef.clk;
+}
+
 #ifdef VL_DEBUG
 VL_ATTR_COLD void Vvector_regfile___024root___dump_triggers__stl(Vvector_regfile___024root* vlSelf);
 #endif  // VL_DEBUG

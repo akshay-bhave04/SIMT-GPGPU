@@ -36,16 +36,27 @@ VL_ATTR_COLD void Vvector_processor_vector_processor___ctor_var_reset(Vvector_pr
     vlSelf->clk = VL_RAND_RESET_I(1);
     vlSelf->rst = VL_RAND_RESET_I(1);
     vlSelf->start = VL_RAND_RESET_I(1);
+    vlSelf->active_mask = VL_RAND_RESET_I(8);
+    vlSelf->warp_id = VL_RAND_RESET_I(2);
     vlSelf->we_init = VL_RAND_RESET_I(1);
     vlSelf->init_addr = VL_RAND_RESET_I(3);
     VL_RAND_RESET_W(256, vlSelf->init_data);
+    vlSelf->use_external_pc = VL_RAND_RESET_I(1);
+    vlSelf->external_pc = VL_RAND_RESET_I(32);
     vlSelf->pc = VL_RAND_RESET_I(32);
+    vlSelf->next_pc = VL_RAND_RESET_I(32);
     vlSelf->current_instruction = VL_RAND_RESET_I(32);
     VL_RAND_RESET_W(256, vlSelf->debug_v0);
     VL_RAND_RESET_W(256, vlSelf->debug_v1);
     VL_RAND_RESET_W(256, vlSelf->debug_v2);
     VL_RAND_RESET_W(256, vlSelf->debug_v3);
+    vlSelf->__PVT__rf_rd = VL_RAND_RESET_I(3);
+    vlSelf->__PVT__rf_we = VL_RAND_RESET_I(1);
+    VL_RAND_RESET_W(256, vlSelf->__PVT__rf_wdata);
+    vlSelf->__PVT__internal_pc = VL_RAND_RESET_I(32);
     for (int __Vi0 = 0; __Vi0 < 256; ++__Vi0) {
         vlSelf->__PVT__imem__DOT__mem[__Vi0] = VL_RAND_RESET_I(32);
     }
+    vlSelf->__PVT__core__DOT__alu_op = VL_RAND_RESET_I(4);
+    VL_RAND_RESET_W(256, vlSelf->core__DOT____Vcellout__lane_mask__masked_data);
 }

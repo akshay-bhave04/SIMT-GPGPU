@@ -154,9 +154,13 @@ void Vvector_processor___024root___eval_debug_assertions(Vvector_processor___024
         Verilated::overWidthError("rst");}
     if (VL_UNLIKELY((vlSelfRef.start & 0xfeU))) {
         Verilated::overWidthError("start");}
+    if (VL_UNLIKELY((vlSelfRef.warp_id & 0xfcU))) {
+        Verilated::overWidthError("warp_id");}
     if (VL_UNLIKELY((vlSelfRef.we_init & 0xfeU))) {
         Verilated::overWidthError("we_init");}
     if (VL_UNLIKELY((vlSelfRef.init_addr & 0xf8U))) {
         Verilated::overWidthError("init_addr");}
+    if (VL_UNLIKELY((vlSelfRef.use_external_pc & 0xfeU))) {
+        Verilated::overWidthError("use_external_pc");}
 }
 #endif  // VL_DEBUG

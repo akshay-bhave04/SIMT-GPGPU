@@ -26,14 +26,18 @@ VM_CLASSES_FAST += \
 	Vvector_pc \
 	Vvector_pc___024root__DepSet_hc989f762__0 \
 	Vvector_pc___024root__DepSet_haa824846__0 \
+	Vvector_pc__main \
 
 # Generated module classes, non-fast-path, compile with low/medium optimization
 VM_CLASSES_SLOW += \
 	Vvector_pc___024root__Slow \
 	Vvector_pc___024root__DepSet_haa824846__0__Slow \
+	Vvector_pc___024unit__Slow \
+	Vvector_pc___024unit__DepSet_h0d7db284__0__Slow \
 
 # Generated support classes, fast-path, compile with highest optimization
 VM_SUPPORT_FAST += \
+	Vvector_pc__Dpi \
 
 # Generated support classes, non-fast-path, compile with low/medium optimization
 VM_SUPPORT_SLOW += \
@@ -42,6 +46,7 @@ VM_SUPPORT_SLOW += \
 # Global classes, need linked once per executable, fast-path, compile with highest optimization
 VM_GLOBAL_FAST += \
 	verilated \
+	verilated_dpi \
 	verilated_threads \
 
 # Global classes, need linked once per executable, non-fast-path, compile with low/medium optimization

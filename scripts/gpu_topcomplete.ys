@@ -1,0 +1,22 @@
+read_verilog -sv rtl/gpu/active_thread_mask.sv
+read_verilog -sv rtl/gpu/warp_scheduler.sv
+read_verilog -sv rtl/gpu/warp_context_table.sv
+read_verilog -sv rtl/gpu/vector_alu.sv
+read_verilog -sv rtl/gpu/vector_regfile.sv
+read_verilog -sv rtl/gpu/vector_decoder.sv
+read_verilog -sv rtl/gpu/vector_core.sv
+read_verilog -sv rtl/gpu/vector_pc.sv
+read_verilog -sv rtl/gpu/vector_imem.sv
+read_verilog -sv rtl/gpu/vector_processor.sv
+read_verilog -sv rtl/gpu/gpu_top.sv
+
+hierarchy -top gpu_top
+
+proc
+opt
+fsm
+memory
+opt
+
+check
+stat

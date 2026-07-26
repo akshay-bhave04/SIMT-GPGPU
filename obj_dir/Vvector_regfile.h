@@ -9,9 +9,12 @@
 #define VERILATED_VVECTOR_REGFILE_H_  // guard
 
 #include "verilated.h"
+#include "svdpi.h"
 
 class Vvector_regfile__Syms;
 class Vvector_regfile___024root;
+class Vvector_regfile_vector_regfile;
+
 
 // This class is the main interface to the Verilated model
 class alignas(VL_CACHE_LINE_BYTES) Vvector_regfile VL_NOT_FINAL : public VerilatedModel {
@@ -40,6 +43,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_regfile VL_NOT_FINAL : public Verilat
     // CELLS
     // Public to allow access to /* verilator public */ items.
     // Otherwise the application code can consider these internals.
+    Vvector_regfile_vector_regfile* const vector_regfile;
 
     // Root instance pointer to allow access to model internals,
     // including inlined /* verilator public_flat_* */ items.

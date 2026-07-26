@@ -4,6 +4,7 @@
 #include "Vvector_decoder__pch.h"
 #include "Vvector_decoder.h"
 #include "Vvector_decoder___024root.h"
+#include "Vvector_decoder___024unit.h"
 
 // FUNCTIONS
 Vvector_decoder__Syms::~Vvector_decoder__Syms()
@@ -25,4 +26,7 @@ Vvector_decoder__Syms::Vvector_decoder__Syms(VerilatedContext* contextp, const c
     // Setup each module's pointers to their submodules
     // Setup each module's pointer back to symbol table (for public functions)
     TOP.__Vconfigure(true);
+    // Setup export functions
+    for (int __Vfinal = 0; __Vfinal < 2; ++__Vfinal) {
+    }
 }

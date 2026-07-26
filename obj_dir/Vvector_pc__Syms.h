@@ -15,6 +15,9 @@
 
 // INCLUDE MODULE CLASSES
 #include "Vvector_pc___024root.h"
+#include "Vvector_pc___024unit.h"
+
+// DPI TYPES for DPI Export callbacks (Internal use)
 
 // SYMS CLASS (contains all model state)
 class alignas(VL_CACHE_LINE_BYTES)Vvector_pc__Syms final : public VerilatedSyms {

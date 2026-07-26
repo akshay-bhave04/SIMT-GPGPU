@@ -17,6 +17,7 @@ Vvector_regfile::Vvector_regfile(VerilatedContext* _vcontextp__, const char* _vc
     , rd_data{vlSymsp->TOP.rd_data}
     , rs1_data{vlSymsp->TOP.rs1_data}
     , rs2_data{vlSymsp->TOP.rs2_data}
+    , vector_regfile{vlSymsp->TOP.vector_regfile}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

@@ -6,12 +6,15 @@
 #define VERILATED_VVECTOR_REGFILE___024ROOT_H_  // guard
 
 #include "verilated.h"
+class Vvector_regfile_vector_regfile;
 
 
 class Vvector_regfile__Syms;
 
 class alignas(VL_CACHE_LINE_BYTES) Vvector_regfile___024root final : public VerilatedModule {
   public:
+    // CELLS
+    Vvector_regfile_vector_regfile* vector_regfile;
 
     // DESIGN SPECIFIC STATE
     VL_IN8(clk,0,0);
@@ -27,7 +30,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_regfile___024root final : public Veri
     VL_OUTW(rs1_data,255,0,8);
     VL_OUTW(rs2_data,255,0,8);
     IData/*31:0*/ __VactIterCount;
-    VlUnpacked<VlWide<8>/*255:0*/, 32> vector_regfile__DOT__regs;
     VlTriggerVec<1> __VstlTriggered;
     VlTriggerVec<1> __VicoTriggered;
     VlTriggerVec<1> __VactTriggered;

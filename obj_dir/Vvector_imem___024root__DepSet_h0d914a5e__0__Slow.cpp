@@ -74,7 +74,7 @@ VL_ATTR_COLD void Vvector_imem___024root___eval_settle(Vvector_imem___024root* v
 #ifdef VL_DEBUG
             Vvector_imem___024root___dump_triggers__stl(vlSelf);
 #endif
-            VL_FATAL_MT("rtl/gpu/vector_imem.sv", 3, "", "Settle region did not converge.");
+            VL_FATAL_MT("rtl/gpu/vector_imem.sv", 4, "", "Settle region did not converge.");
         }
         __VstlIterCount = ((IData)(1U) + __VstlIterCount);
         __VstlContinue = 0U;

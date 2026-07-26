@@ -4,6 +4,7 @@
 #include "Vvector_imem__pch.h"
 #include "Vvector_imem.h"
 #include "Vvector_imem___024root.h"
+#include "Vvector_imem___024unit.h"
 
 // FUNCTIONS
 Vvector_imem__Syms::~Vvector_imem__Syms()
@@ -25,4 +26,7 @@ Vvector_imem__Syms::Vvector_imem__Syms(VerilatedContext* contextp, const char* n
     // Setup each module's pointers to their submodules
     // Setup each module's pointer back to symbol table (for public functions)
     TOP.__Vconfigure(true);
+    // Setup export functions
+    for (int __Vfinal = 0; __Vfinal < 2; ++__Vfinal) {
+    }
 }

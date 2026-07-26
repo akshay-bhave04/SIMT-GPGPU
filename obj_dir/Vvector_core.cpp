@@ -13,13 +13,24 @@ Vvector_core::Vvector_core(VerilatedContext* _vcontextp__, const char* _vcname__
     , rst{vlSymsp->TOP.rst}
     , we_init{vlSymsp->TOP.we_init}
     , init_addr{vlSymsp->TOP.init_addr}
+    , active_mask{vlSymsp->TOP.active_mask}
+    , rf_rd{vlSymsp->TOP.rf_rd}
+    , rf_we{vlSymsp->TOP.rf_we}
+    , rf_rs1{vlSymsp->TOP.rf_rs1}
+    , rf_rs2{vlSymsp->TOP.rf_rs2}
     , instr{vlSymsp->TOP.instr}
+    , rs1_data{vlSymsp->TOP.rs1_data}
+    , rs2_data{vlSymsp->TOP.rs2_data}
     , init_data{vlSymsp->TOP.init_data}
+    , debug_v0_in{vlSymsp->TOP.debug_v0_in}
+    , debug_v1_in{vlSymsp->TOP.debug_v1_in}
+    , debug_v2_in{vlSymsp->TOP.debug_v2_in}
+    , debug_v3_in{vlSymsp->TOP.debug_v3_in}
+    , rf_wdata{vlSymsp->TOP.rf_wdata}
     , debug_v0{vlSymsp->TOP.debug_v0}
     , debug_v1{vlSymsp->TOP.debug_v1}
     , debug_v2{vlSymsp->TOP.debug_v2}
     , debug_v3{vlSymsp->TOP.debug_v3}
-    , vector_core{vlSymsp->TOP.vector_core}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

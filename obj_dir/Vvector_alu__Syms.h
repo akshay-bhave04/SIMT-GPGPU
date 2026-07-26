@@ -15,8 +15,7 @@
 
 // INCLUDE MODULE CLASSES
 #include "Vvector_alu___024root.h"
-#include "Vvector_alu_vector_core.h"
-#include "Vvector_alu_vector_regfile.h"
+#include "Vvector_alu___024unit.h"
 
 // DPI TYPES for DPI Export callbacks (Internal use)
 
@@ -30,11 +29,6 @@ class alignas(VL_CACHE_LINE_BYTES)Vvector_alu__Syms final : public VerilatedSyms
 
     // MODULE INSTANCE STATE
     Vvector_alu___024root          TOP;
-    Vvector_alu_vector_core        TOP__vector_core;
-    Vvector_alu_vector_regfile     TOP__vector_core__vrf;
-
-    // SCOPE NAMES
-    VerilatedScope __Vscope_vector_core__vrf;
 
     // CONSTRUCTORS
     Vvector_alu__Syms(VerilatedContext* contextp, const char* namep, Vvector_alu* modelp);

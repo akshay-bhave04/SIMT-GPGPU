@@ -34,10 +34,15 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_processor VL_NOT_FINAL : public Veril
     VL_IN8(&clk,0,0);
     VL_IN8(&rst,0,0);
     VL_IN8(&start,0,0);
+    VL_IN8(&active_mask,7,0);
+    VL_IN8(&warp_id,1,0);
     VL_IN8(&we_init,0,0);
     VL_IN8(&init_addr,2,0);
+    VL_IN8(&use_external_pc,0,0);
     VL_INW(&init_data,255,0,8);
+    VL_IN(&external_pc,31,0);
     VL_OUT(&pc,31,0);
+    VL_OUT(&next_pc,31,0);
     VL_OUT(&current_instruction,31,0);
     VL_OUTW(&debug_v0,255,0,8);
     VL_OUTW(&debug_v1,255,0,8);

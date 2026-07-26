@@ -9,6 +9,7 @@
 #define VERILATED_VVECTOR_IMEM_H_  // guard
 
 #include "verilated.h"
+#include "svdpi.h"
 
 class Vvector_imem__Syms;
 class Vvector_imem___024root;

@@ -12,6 +12,13 @@ VL_ATTR_COLD void Vvector_alu___024root___eval_static(Vvector_alu___024root* vlS
     auto& vlSelfRef = std::ref(*vlSelf).get();
 }
 
+VL_ATTR_COLD void Vvector_alu___024root___eval_initial(Vvector_alu___024root* vlSelf) {
+    (void)vlSelf;  // Prevent unused variable warning
+    Vvector_alu__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_alu___024root___eval_initial\n"); );
+    auto& vlSelfRef = std::ref(*vlSelf).get();
+}
+
 VL_ATTR_COLD void Vvector_alu___024root___eval_final(Vvector_alu___024root* vlSelf) {
     (void)vlSelf;  // Prevent unused variable warning
     Vvector_alu__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
@@ -41,7 +48,7 @@ VL_ATTR_COLD void Vvector_alu___024root___eval_settle(Vvector_alu___024root* vlS
 #ifdef VL_DEBUG
             Vvector_alu___024root___dump_triggers__stl(vlSelf);
 #endif
-            VL_FATAL_MT("rtl/gpu/vector_core.sv", 3, "", "Settle region did not converge.");
+            VL_FATAL_MT("rtl/gpu/vector_alu.sv", 3, "", "Settle region did not converge.");
         }
         __VstlIterCount = ((IData)(1U) + __VstlIterCount);
         __VstlContinue = 0U;
@@ -68,8 +75,20 @@ VL_ATTR_COLD void Vvector_alu___024root___dump_triggers__stl(Vvector_alu___024ro
 }
 #endif  // VL_DEBUG
 
+void Vvector_alu___024root___ico_sequent__TOP__0(Vvector_alu___024root* vlSelf);
+
+VL_ATTR_COLD void Vvector_alu___024root___eval_stl(Vvector_alu___024root* vlSelf) {
+    (void)vlSelf;  // Prevent unused variable warning
+    Vvector_alu__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_alu___024root___eval_stl\n"); );
+    auto& vlSelfRef = std::ref(*vlSelf).get();
+    // Body
+    if ((1ULL & vlSelfRef.__VstlTriggered.word(0U))) {
+        Vvector_alu___024root___ico_sequent__TOP__0(vlSelf);
+    }
+}
+
 VL_ATTR_COLD void Vvector_alu___024root___eval_triggers__stl(Vvector_alu___024root* vlSelf);
-VL_ATTR_COLD void Vvector_alu___024root___eval_stl(Vvector_alu___024root* vlSelf);
 
 VL_ATTR_COLD bool Vvector_alu___024root___eval_phase__stl(Vvector_alu___024root* vlSelf) {
     (void)vlSelf;  // Prevent unused variable warning
@@ -113,9 +132,6 @@ VL_ATTR_COLD void Vvector_alu___024root___dump_triggers__act(Vvector_alu___024ro
     if ((1U & (~ vlSelfRef.__VactTriggered.any()))) {
         VL_DBG_MSGF("         No triggers active\n");
     }
-    if ((1ULL & vlSelfRef.__VactTriggered.word(0U))) {
-        VL_DBG_MSGF("         'act' region trigger index 0 is active: @(posedge clk)\n");
-    }
 }
 #endif  // VL_DEBUG
 
@@ -129,9 +145,6 @@ VL_ATTR_COLD void Vvector_alu___024root___dump_triggers__nba(Vvector_alu___024ro
     if ((1U & (~ vlSelfRef.__VnbaTriggered.any()))) {
         VL_DBG_MSGF("         No triggers active\n");
     }
-    if ((1ULL & vlSelfRef.__VnbaTriggered.word(0U))) {
-        VL_DBG_MSGF("         'nba' region trigger index 0 is active: @(posedge clk)\n");
-    }
 }
 #endif  // VL_DEBUG
 
@@ -141,15 +154,8 @@ VL_ATTR_COLD void Vvector_alu___024root___ctor_var_reset(Vvector_alu___024root* 
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_alu___024root___ctor_var_reset\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
-    vlSelf->clk = VL_RAND_RESET_I(1);
-    vlSelf->rst = VL_RAND_RESET_I(1);
-    vlSelf->instr = VL_RAND_RESET_I(32);
-    vlSelf->we_init = VL_RAND_RESET_I(1);
-    vlSelf->init_addr = VL_RAND_RESET_I(3);
-    VL_RAND_RESET_W(256, vlSelf->init_data);
-    VL_RAND_RESET_W(256, vlSelf->debug_v0);
-    VL_RAND_RESET_W(256, vlSelf->debug_v1);
-    VL_RAND_RESET_W(256, vlSelf->debug_v2);
-    VL_RAND_RESET_W(256, vlSelf->debug_v3);
-    vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
+    VL_RAND_RESET_W(256, vlSelf->a);
+    VL_RAND_RESET_W(256, vlSelf->b);
+    vlSelf->op = VL_RAND_RESET_I(4);
+    VL_RAND_RESET_W(256, vlSelf->result);
 }

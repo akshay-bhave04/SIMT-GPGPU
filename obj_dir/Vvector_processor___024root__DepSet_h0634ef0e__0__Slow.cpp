@@ -144,10 +144,15 @@ VL_ATTR_COLD void Vvector_processor___024root___ctor_var_reset(Vvector_processor
     vlSelf->clk = VL_RAND_RESET_I(1);
     vlSelf->rst = VL_RAND_RESET_I(1);
     vlSelf->start = VL_RAND_RESET_I(1);
+    vlSelf->active_mask = VL_RAND_RESET_I(8);
+    vlSelf->warp_id = VL_RAND_RESET_I(2);
     vlSelf->we_init = VL_RAND_RESET_I(1);
     vlSelf->init_addr = VL_RAND_RESET_I(3);
     VL_RAND_RESET_W(256, vlSelf->init_data);
+    vlSelf->use_external_pc = VL_RAND_RESET_I(1);
+    vlSelf->external_pc = VL_RAND_RESET_I(32);
     vlSelf->pc = VL_RAND_RESET_I(32);
+    vlSelf->next_pc = VL_RAND_RESET_I(32);
     vlSelf->current_instruction = VL_RAND_RESET_I(32);
     VL_RAND_RESET_W(256, vlSelf->debug_v0);
     VL_RAND_RESET_W(256, vlSelf->debug_v1);

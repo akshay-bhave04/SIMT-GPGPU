@@ -27,9 +27,9 @@ VM_CLASSES_FAST += \
 	Vvector_processor___024root__DepSet_hd950433c__0 \
 	Vvector_processor___024root__DepSet_h0634ef0e__0 \
 	Vvector_processor_vector_processor__DepSet_h67e367d3__0 \
-	Vvector_processor_vector_processor__DepSet_hbbe812bb__0 \
-	Vvector_processor_vector_core__N8__DepSet_h4b44d5c4__0 \
+	Vvector_processor_warp_register_bank__L8_W20_N8__DepSet_h0a905427__0 \
 	Vvector_processor_vector_regfile__N8__DepSet_h1351ebb2__0 \
+	Vvector_processor__main \
 
 # Generated module classes, non-fast-path, compile with low/medium optimization
 VM_CLASSES_SLOW += \
@@ -39,8 +39,10 @@ VM_CLASSES_SLOW += \
 	Vvector_processor___024root__DepSet_h0634ef0e__0__Slow \
 	Vvector_processor_vector_processor__Slow \
 	Vvector_processor_vector_processor__DepSet_hbbe812bb__0__Slow \
-	Vvector_processor_vector_core__N8__Slow \
-	Vvector_processor_vector_core__N8__DepSet_h984080a6__0__Slow \
+	Vvector_processor___024unit__Slow \
+	Vvector_processor___024unit__DepSet_h3933ce44__0__Slow \
+	Vvector_processor_warp_register_bank__L8_W20_N8__Slow \
+	Vvector_processor_warp_register_bank__L8_W20_N8__DepSet_hd8750207__0__Slow \
 	Vvector_processor_vector_regfile__N8__Slow \
 	Vvector_processor_vector_regfile__N8__DepSet_hd035969c__0__Slow \
 

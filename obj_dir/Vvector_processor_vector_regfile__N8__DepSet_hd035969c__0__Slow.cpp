@@ -7,10 +7,10 @@
 
 extern const VlWide<8>/*255:0*/ Vvector_processor__ConstPool__CONST_h9e67c271_0;
 
-VL_ATTR_COLD void Vvector_processor_vector_regfile__N8___eval_initial__TOP__vector_processor__core__vrf(Vvector_processor_vector_regfile__N8* vlSelf) {
+VL_ATTR_COLD void Vvector_processor_vector_regfile__N8___eval_initial__TOP__vector_processor__reg_bank__WARP_RF__BRA__0__KET____DOT__rf(Vvector_processor_vector_regfile__N8* vlSelf) {
     (void)vlSelf;  // Prevent unused variable warning
     Vvector_processor__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
-    VL_DEBUG_IF(VL_DBG_MSGF("+          Vvector_processor_vector_regfile__N8___eval_initial__TOP__vector_processor__core__vrf\n"); );
+    VL_DEBUG_IF(VL_DBG_MSGF("+          Vvector_processor_vector_regfile__N8___eval_initial__TOP__vector_processor__reg_bank__WARP_RF__BRA__0__KET____DOT__rf\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
     vlSelfRef.regs[0U][0U] = Vvector_processor__ConstPool__CONST_h9e67c271_0[0U];

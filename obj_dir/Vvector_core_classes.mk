@@ -26,8 +26,6 @@ VM_CLASSES_FAST += \
 	Vvector_core \
 	Vvector_core___024root__DepSet_hc7c7d8d3__0 \
 	Vvector_core___024root__DepSet_h7365441c__0 \
-	Vvector_core_vector_core__DepSet_hbd10bb55__0 \
-	Vvector_core_vector_regfile__DepSet_h14d4df68__0 \
 
 # Generated module classes, non-fast-path, compile with low/medium optimization
 VM_CLASSES_SLOW += \
@@ -35,10 +33,8 @@ VM_CLASSES_SLOW += \
 	Vvector_core___024root__Slow \
 	Vvector_core___024root__DepSet_hc7c7d8d3__0__Slow \
 	Vvector_core___024root__DepSet_h7365441c__0__Slow \
-	Vvector_core_vector_core__Slow \
-	Vvector_core_vector_core__DepSet_h89b42096__0__Slow \
-	Vvector_core_vector_regfile__Slow \
-	Vvector_core_vector_regfile__DepSet_h207844a1__0__Slow \
+	Vvector_core___024unit__Slow \
+	Vvector_core___024unit__DepSet_h365b3efd__0__Slow \
 
 # Generated support classes, fast-path, compile with highest optimization
 VM_SUPPORT_FAST += \

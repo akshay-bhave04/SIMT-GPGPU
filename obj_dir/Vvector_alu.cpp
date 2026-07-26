@@ -9,17 +9,10 @@
 Vvector_alu::Vvector_alu(VerilatedContext* _vcontextp__, const char* _vcname__)
     : VerilatedModel{*_vcontextp__}
     , vlSymsp{new Vvector_alu__Syms(contextp(), _vcname__, this)}
-    , clk{vlSymsp->TOP.clk}
-    , rst{vlSymsp->TOP.rst}
-    , we_init{vlSymsp->TOP.we_init}
-    , init_addr{vlSymsp->TOP.init_addr}
-    , instr{vlSymsp->TOP.instr}
-    , init_data{vlSymsp->TOP.init_data}
-    , debug_v0{vlSymsp->TOP.debug_v0}
-    , debug_v1{vlSymsp->TOP.debug_v1}
-    , debug_v2{vlSymsp->TOP.debug_v2}
-    , debug_v3{vlSymsp->TOP.debug_v3}
-    , vector_core{vlSymsp->TOP.vector_core}
+    , op{vlSymsp->TOP.op}
+    , a{vlSymsp->TOP.a}
+    , b{vlSymsp->TOP.b}
+    , result{vlSymsp->TOP.result}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

@@ -12,10 +12,15 @@ Vvector_processor::Vvector_processor(VerilatedContext* _vcontextp__, const char*
     , clk{vlSymsp->TOP.clk}
     , rst{vlSymsp->TOP.rst}
     , start{vlSymsp->TOP.start}
+    , active_mask{vlSymsp->TOP.active_mask}
+    , warp_id{vlSymsp->TOP.warp_id}
     , we_init{vlSymsp->TOP.we_init}
     , init_addr{vlSymsp->TOP.init_addr}
+    , use_external_pc{vlSymsp->TOP.use_external_pc}
     , init_data{vlSymsp->TOP.init_data}
+    , external_pc{vlSymsp->TOP.external_pc}
     , pc{vlSymsp->TOP.pc}
+    , next_pc{vlSymsp->TOP.next_pc}
     , current_instruction{vlSymsp->TOP.current_instruction}
     , debug_v0{vlSymsp->TOP.debug_v0}
     , debug_v1{vlSymsp->TOP.debug_v1}

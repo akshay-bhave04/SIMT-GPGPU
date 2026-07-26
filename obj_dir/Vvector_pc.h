@@ -9,6 +9,7 @@
 #define VERILATED_VVECTOR_PC_H_  // guard
 
 #include "verilated.h"
+#include "svdpi.h"
 
 class Vvector_pc__Syms;
 class Vvector_pc___024root;

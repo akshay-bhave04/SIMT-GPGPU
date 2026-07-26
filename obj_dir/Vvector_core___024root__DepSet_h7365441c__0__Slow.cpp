@@ -12,6 +12,13 @@ VL_ATTR_COLD void Vvector_core___024root___eval_static(Vvector_core___024root* v
     auto& vlSelfRef = std::ref(*vlSelf).get();
 }
 
+VL_ATTR_COLD void Vvector_core___024root___eval_initial(Vvector_core___024root* vlSelf) {
+    (void)vlSelf;  // Prevent unused variable warning
+    Vvector_core__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_core___024root___eval_initial\n"); );
+    auto& vlSelfRef = std::ref(*vlSelf).get();
+}
+
 VL_ATTR_COLD void Vvector_core___024root___eval_final(Vvector_core___024root* vlSelf) {
     (void)vlSelf;  // Prevent unused variable warning
     Vvector_core__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
@@ -68,8 +75,20 @@ VL_ATTR_COLD void Vvector_core___024root___dump_triggers__stl(Vvector_core___024
 }
 #endif  // VL_DEBUG
 
+void Vvector_core___024root___ico_sequent__TOP__0(Vvector_core___024root* vlSelf);
+
+VL_ATTR_COLD void Vvector_core___024root___eval_stl(Vvector_core___024root* vlSelf) {
+    (void)vlSelf;  // Prevent unused variable warning
+    Vvector_core__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    Vvector_core___024root___eval_stl\n"); );
+    auto& vlSelfRef = std::ref(*vlSelf).get();
+    // Body
+    if ((1ULL & vlSelfRef.__VstlTriggered.word(0U))) {
+        Vvector_core___024root___ico_sequent__TOP__0(vlSelf);
+    }
+}
+
 VL_ATTR_COLD void Vvector_core___024root___eval_triggers__stl(Vvector_core___024root* vlSelf);
-VL_ATTR_COLD void Vvector_core___024root___eval_stl(Vvector_core___024root* vlSelf);
 
 VL_ATTR_COLD bool Vvector_core___024root___eval_phase__stl(Vvector_core___024root* vlSelf) {
     (void)vlSelf;  // Prevent unused variable warning
@@ -113,9 +132,6 @@ VL_ATTR_COLD void Vvector_core___024root___dump_triggers__act(Vvector_core___024
     if ((1U & (~ vlSelfRef.__VactTriggered.any()))) {
         VL_DBG_MSGF("         No triggers active\n");
     }
-    if ((1ULL & vlSelfRef.__VactTriggered.word(0U))) {
-        VL_DBG_MSGF("         'act' region trigger index 0 is active: @(posedge clk)\n");
-    }
 }
 #endif  // VL_DEBUG
 
@@ -129,9 +145,6 @@ VL_ATTR_COLD void Vvector_core___024root___dump_triggers__nba(Vvector_core___024
     if ((1U & (~ vlSelfRef.__VnbaTriggered.any()))) {
         VL_DBG_MSGF("         No triggers active\n");
     }
-    if ((1ULL & vlSelfRef.__VnbaTriggered.word(0U))) {
-        VL_DBG_MSGF("         'nba' region trigger index 0 is active: @(posedge clk)\n");
-    }
 }
 #endif  // VL_DEBUG
 
@@ -144,12 +157,24 @@ VL_ATTR_COLD void Vvector_core___024root___ctor_var_reset(Vvector_core___024root
     vlSelf->clk = VL_RAND_RESET_I(1);
     vlSelf->rst = VL_RAND_RESET_I(1);
     vlSelf->instr = VL_RAND_RESET_I(32);
+    VL_RAND_RESET_W(256, vlSelf->rs1_data);
+    VL_RAND_RESET_W(256, vlSelf->rs2_data);
     vlSelf->we_init = VL_RAND_RESET_I(1);
     vlSelf->init_addr = VL_RAND_RESET_I(5);
     VL_RAND_RESET_W(256, vlSelf->init_data);
+    vlSelf->active_mask = VL_RAND_RESET_I(8);
+    VL_RAND_RESET_W(256, vlSelf->debug_v0_in);
+    VL_RAND_RESET_W(256, vlSelf->debug_v1_in);
+    VL_RAND_RESET_W(256, vlSelf->debug_v2_in);
+    VL_RAND_RESET_W(256, vlSelf->debug_v3_in);
+    vlSelf->rf_rd = VL_RAND_RESET_I(5);
+    vlSelf->rf_we = VL_RAND_RESET_I(1);
+    VL_RAND_RESET_W(256, vlSelf->rf_wdata);
     VL_RAND_RESET_W(256, vlSelf->debug_v0);
     VL_RAND_RESET_W(256, vlSelf->debug_v1);
     VL_RAND_RESET_W(256, vlSelf->debug_v2);
     VL_RAND_RESET_W(256, vlSelf->debug_v3);
-    vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
+    vlSelf->rf_rs1 = VL_RAND_RESET_I(5);
+    vlSelf->rf_rs2 = VL_RAND_RESET_I(5);
+    VL_RAND_RESET_W(256, vlSelf->vector_core__DOT____Vcellout__lane_mask__masked_data);
 }

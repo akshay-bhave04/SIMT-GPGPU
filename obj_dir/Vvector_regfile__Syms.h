@@ -15,6 +15,10 @@
 
 // INCLUDE MODULE CLASSES
 #include "Vvector_regfile___024root.h"
+#include "Vvector_regfile_vector_regfile.h"
+#include "Vvector_regfile___024unit.h"
+
+// DPI TYPES for DPI Export callbacks (Internal use)
 
 // SYMS CLASS (contains all model state)
 class alignas(VL_CACHE_LINE_BYTES)Vvector_regfile__Syms final : public VerilatedSyms {
@@ -26,6 +30,10 @@ class alignas(VL_CACHE_LINE_BYTES)Vvector_regfile__Syms final : public Verilated
 
     // MODULE INSTANCE STATE
     Vvector_regfile___024root      TOP;
+    Vvector_regfile_vector_regfile TOP__vector_regfile;
+
+    // SCOPE NAMES
+    VerilatedScope __Vscope_vector_regfile;
 
     // CONSTRUCTORS
     Vvector_regfile__Syms(VerilatedContext* contextp, const char* namep, Vvector_regfile* modelp);

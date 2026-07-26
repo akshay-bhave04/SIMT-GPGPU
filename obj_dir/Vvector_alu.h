@@ -13,8 +13,6 @@
 
 class Vvector_alu__Syms;
 class Vvector_alu___024root;
-class Vvector_alu_vector_core;
-
 
 // This class is the main interface to the Verilated model
 class alignas(VL_CACHE_LINE_BYTES) Vvector_alu VL_NOT_FINAL : public VerilatedModel {
@@ -31,21 +29,14 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_alu VL_NOT_FINAL : public VerilatedMo
     // PORTS
     // The application code writes and reads these signals to
     // propagate new values into/out from the Verilated model.
-    VL_IN8(&clk,0,0);
-    VL_IN8(&rst,0,0);
-    VL_IN8(&we_init,0,0);
-    VL_IN8(&init_addr,2,0);
-    VL_IN(&instr,31,0);
-    VL_INW(&init_data,255,0,8);
-    VL_OUTW(&debug_v0,255,0,8);
-    VL_OUTW(&debug_v1,255,0,8);
-    VL_OUTW(&debug_v2,255,0,8);
-    VL_OUTW(&debug_v3,255,0,8);
+    VL_IN8(&op,3,0);
+    VL_INW(&a,255,0,8);
+    VL_INW(&b,255,0,8);
+    VL_OUTW(&result,255,0,8);
 
     // CELLS
     // Public to allow access to /* verilator public */ items.
     // Otherwise the application code can consider these internals.
-    Vvector_alu_vector_core* const vector_core;
 
     // Root instance pointer to allow access to model internals,
     // including inlined /* verilator public_flat_* */ items.

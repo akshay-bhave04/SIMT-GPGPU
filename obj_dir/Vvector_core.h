@@ -13,8 +13,6 @@
 
 class Vvector_core__Syms;
 class Vvector_core___024root;
-class Vvector_core_vector_core;
-
 
 // This class is the main interface to the Verilated model
 class alignas(VL_CACHE_LINE_BYTES) Vvector_core VL_NOT_FINAL : public VerilatedModel {
@@ -35,8 +33,20 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_core VL_NOT_FINAL : public VerilatedM
     VL_IN8(&rst,0,0);
     VL_IN8(&we_init,0,0);
     VL_IN8(&init_addr,4,0);
+    VL_IN8(&active_mask,7,0);
+    VL_OUT8(&rf_rd,4,0);
+    VL_OUT8(&rf_we,0,0);
+    VL_OUT8(&rf_rs1,4,0);
+    VL_OUT8(&rf_rs2,4,0);
     VL_IN(&instr,31,0);
+    VL_INW(&rs1_data,255,0,8);
+    VL_INW(&rs2_data,255,0,8);
     VL_INW(&init_data,255,0,8);
+    VL_INW(&debug_v0_in,255,0,8);
+    VL_INW(&debug_v1_in,255,0,8);
+    VL_INW(&debug_v2_in,255,0,8);
+    VL_INW(&debug_v3_in,255,0,8);
+    VL_OUTW(&rf_wdata,255,0,8);
     VL_OUTW(&debug_v0,255,0,8);
     VL_OUTW(&debug_v1,255,0,8);
     VL_OUTW(&debug_v2,255,0,8);
@@ -45,7 +55,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vvector_core VL_NOT_FINAL : public VerilatedM
     // CELLS
     // Public to allow access to /* verilator public */ items.
     // Otherwise the application code can consider these internals.
-    Vvector_core_vector_core* const vector_core;
 
     // Root instance pointer to allow access to model internals,
     // including inlined /* verilator public_flat_* */ items.

@@ -19,6 +19,7 @@
 
 
 #include "verilated.h"
+#include "verilated_dpi.h"
 
 #include "Vvector_imem__Syms.h"
 #include "Vvector_imem.h"

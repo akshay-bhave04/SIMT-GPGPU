@@ -15,8 +15,7 @@
 
 // INCLUDE MODULE CLASSES
 #include "Vvector_core___024root.h"
-#include "Vvector_core_vector_core.h"
-#include "Vvector_core_vector_regfile.h"
+#include "Vvector_core___024unit.h"
 
 // DPI TYPES for DPI Export callbacks (Internal use)
 
@@ -30,11 +29,6 @@ class alignas(VL_CACHE_LINE_BYTES)Vvector_core__Syms final : public VerilatedSym
 
     // MODULE INSTANCE STATE
     Vvector_core___024root         TOP;
-    Vvector_core_vector_core       TOP__vector_core;
-    Vvector_core_vector_regfile    TOP__vector_core__vrf;
-
-    // SCOPE NAMES
-    VerilatedScope __Vscope_vector_core__vrf;
 
     // CONSTRUCTORS
     Vvector_core__Syms(VerilatedContext* contextp, const char* namep, Vvector_core* modelp);

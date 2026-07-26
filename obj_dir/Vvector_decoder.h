@@ -9,6 +9,7 @@
 #define VERILATED_VVECTOR_DECODER_H_  // guard
 
 #include "verilated.h"
+#include "svdpi.h"
 
 class Vvector_decoder__Syms;
 class Vvector_decoder___024root;
