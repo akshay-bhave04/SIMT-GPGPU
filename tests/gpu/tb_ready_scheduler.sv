@@ -34,6 +34,13 @@ module tb_ready_scheduler;
     logic [LANES*WIDTH-1:0] debug_v2;
     logic [LANES*WIDTH-1:0] debug_v3;
 
+    logic soft_rst = 1'b0;
+    logic host_imem_we = 1'b0;
+    logic [31:0] host_imem_addr = '0, host_imem_wdata = '0;
+    logic host_dmem_we = 1'b0;
+    logic [31:0] host_dmem_addr = '0, host_dmem_wdata = '0, host_dmem_rdata;
+    logic [3:0] valid_warps_out, halted_warps_out;
+    logic all_warps_halted;
     gpu_top #(
         .LANES(LANES),
         .WIDTH(WIDTH),

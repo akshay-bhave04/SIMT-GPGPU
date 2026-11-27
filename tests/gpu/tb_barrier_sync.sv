@@ -25,6 +25,12 @@ module tb_barrier_sync;
     logic [31:0] current_pc, instruction;
     logic [LANES*WIDTH-1:0] debug_v0, debug_v1, debug_v2, debug_v3;
 
+    logic soft_rst = 1'b0;
+    logic host_imem_we = 1'b0;
+    logic [31:0] host_imem_addr = '0, host_imem_wdata = '0;
+    logic host_dmem_we = 1'b0;
+    logic [31:0] host_dmem_addr = '0, host_dmem_wdata = '0, host_dmem_rdata;
+    logic [3:0] valid_warps_out, halted_warps_out;
     gpu_top #(
         .LANES(LANES), .WIDTH(WIDTH), .NUM_REGS(NUM_REGS),
         .NUM_WARPS(NUM_WARPS), .WARP_ID_WIDTH(WARP_ID_WIDTH)

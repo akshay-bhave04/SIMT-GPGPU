@@ -12,6 +12,7 @@ module gpu_top
 (
     input  logic clk,
     input  logic rst,
+    input  logic soft_rst = 1'b0,
 
     //------------------------------------------------------------
     // Scheduler
@@ -42,6 +43,22 @@ module gpu_top
     input  logic [LANES*WIDTH-1:0] init_data,
 
     //------------------------------------------------------------
+    // Host MMIO / DMA Memory Ports
+    //------------------------------------------------------------
+
+    input  logic             host_imem_we    = 1'b0,
+    input  logic [XLEN-1:0]  host_imem_addr  = '0,
+    input  logic [31:0]      host_imem_wdata = '0,
+
+    input  logic             host_dmem_we    = 1'b0,
+    input  logic [XLEN-1:0]  host_dmem_addr  = '0,
+    input  logic [WIDTH-1:0] host_dmem_wdata = '0,
+    output logic [WIDTH-1:0] host_dmem_rdata,
+
+    output logic [NUM_WARPS-1:0] valid_warps_out,
+    output logic [NUM_WARPS-1:0] halted_warps_out,
+
+    //------------------------------------------------------------
     // Status & Debug
     //------------------------------------------------------------
 
@@ -62,6 +79,11 @@ module gpu_top
 // Warp Readiness, Barrier Sync & Scheduler
 ////////////////////////////////////////////////////////////
 
+logic gpu_rst;
+assign gpu_rst = rst | soft_rst;
+assign valid_warps_out  = valid_mask_out;
+assign halted_warps_out = halted_mask_out;
+
 logic [NUM_WARPS-1:0] valid_mask_out;
 logic [NUM_WARPS-1:0] halted_mask_out;
 logic [NUM_WARPS-1:0] warp_has_pending;
@@ -79,7 +101,7 @@ warp_scheduler #(
     .POLICY(SCHED_POLICY)
 ) scheduler (
     .clk(clk),
-    .rst(rst),
+    .rst(gpu_rst),
     .schedule_enable(schedule_enable),
     .warp_ready_mask(warp_ready_mask),
     .current_warp(active_warp),
@@ -120,7 +142,7 @@ barrier_unit #(
     .WARP_ID_WIDTH(WARP_ID_WIDTH)
 ) sync_unit (
     .clk(clk),
-    .rst(rst),
+    .rst(gpu_rst),
     .valid_mask(valid_mask_out),
     .halted_mask(halted_mask_out),
     .arrive_valid(effective_start && !processor_stall && processor_warp_barrier),
@@ -142,7 +164,7 @@ simt_stack #(
     .STACK_DEPTH(8)
 ) reconv_stack (
     .clk(clk),
-    .rst(rst),
+    .rst(gpu_rst),
     .warp_id(active_warp),
     .pc(pc_out),
     .current_active_mask(active_mask_out),
@@ -168,7 +190,7 @@ warp_context_table
 context_table
 (
     .clk(clk),
-    .rst(rst),
+    .rst(gpu_rst),
 
     .read_warp_id(active_warp),
 
@@ -216,7 +238,7 @@ vector_processor
 processor
 (
     .clk(clk),
-    .rst(rst),
+    .rst(gpu_rst),
 
     .start(effective_start),
 
@@ -226,6 +248,15 @@ processor
 
     .use_external_pc(1'b1),
     .external_pc(pc_out),
+
+    .host_imem_we(host_imem_we),
+    .host_imem_addr(host_imem_addr),
+    .host_imem_wdata(host_imem_wdata),
+
+    .host_dmem_we(host_dmem_we),
+    .host_dmem_addr(host_dmem_addr),
+    .host_dmem_wdata(host_dmem_wdata),
+    .host_dmem_rdata(host_dmem_rdata),
 
     .active_mask(active_mask_out),
 

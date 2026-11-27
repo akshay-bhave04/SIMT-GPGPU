@@ -21,6 +21,18 @@ module vector_processor
     input  logic [LANES*WIDTH-1:0] init_data,
     input  logic  use_external_pc,
     input  logic [XLEN-1:0] external_pc,
+
+    //----------------------------------------------------
+    // Host MMIO / DMA Memory Access Ports
+    //----------------------------------------------------
+    input  logic            host_imem_we   = 1'b0,
+    input  logic [XLEN-1:0] host_imem_addr = '0,
+    input  logic [31:0]     host_imem_wdata= '0,
+
+    input  logic            host_dmem_we   = 1'b0,
+    input  logic [XLEN-1:0] host_dmem_addr = '0,
+    input  logic [WIDTH-1:0]host_dmem_wdata= '0,
+    output logic [WIDTH-1:0]host_dmem_rdata,
     //----------------------------------------------------
     // Pipeline Stall & Control-Flow Outputs
     //----------------------------------------------------
@@ -192,6 +204,10 @@ assign branch_join = is_join;
 
 vector_imem imem
 (
+    .clk(clk),
+    .host_we(host_imem_we),
+    .host_addr(host_imem_addr),
+    .host_wdata(host_imem_wdata),
     .addr(pc),
     .instr(current_instruction)
 );
@@ -479,7 +495,11 @@ vector_dmem #(
     .we(lsu_mem_we),
     .addr(lsu_mem_addr),
     .wdata(lsu_mem_wdata),
-    .rdata(lsu_mem_rdata)
+    .rdata(lsu_mem_rdata),
+    .host_we(host_dmem_we),
+    .host_addr(host_dmem_addr),
+    .host_wdata(host_dmem_wdata),
+    .host_rdata(host_dmem_rdata)
 );
 
 assign dbg_rf_rs1       = rf_rs1;
