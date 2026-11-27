@@ -22,10 +22,18 @@ module vector_processor
     input  logic  use_external_pc,
     input  logic [XLEN-1:0] external_pc,
     //----------------------------------------------------
-    // Pipeline Stall Output
+    // Pipeline Stall & Control-Flow Outputs
     //----------------------------------------------------
 
     output logic stall,
+    output logic [NUM_WARPS-1:0] warp_has_pending,
+    output logic                 warp_halt,
+    output logic                 warp_barrier,
+    output logic                 branch_join,
+    output logic                 branch_divergent,
+    output logic [LANES-1:0]     branch_taken_mask,
+    output logic [LANES-1:0]     branch_not_taken_mask,
+    output logic [XLEN-1:0]      branch_target_pc,
 
     //----------------------------------------------------
     // Debug
@@ -87,6 +95,15 @@ logic               mem_write;
 logic               mem_shared;
 logic signed [31:0] mem_imm;
 
+// Control-flow decode & branch unit signals
+logic               branch_valid;
+logic               is_jump;
+logic               is_halt;
+logic               is_join;
+logic               is_barrier;
+logic [2:0]         branch_op;
+logic               branch_taken;
+
 logic [LANES*XLEN-1:0]  agu_lane_addr;
 logic [LANES-1:0]       agu_lane_valid;
 
@@ -130,7 +147,7 @@ logic                 smem_issue;
 logic                 gmem_issue;
 
 ////////////////////////////////////////////////////////////
-// Program Counter
+// Program Counter & Branch Resolution
 ////////////////////////////////////////////////////////////
 
 logic [XLEN-1:0] internal_pc;
@@ -143,7 +160,31 @@ vector_pc pc_unit
 );
 
 assign pc = use_external_pc ? external_pc : internal_pc;
-assign next_pc = pc + 32'd4;
+
+branch_unit #(
+    .LANES(LANES),
+    .WIDTH(WIDTH)
+) br_unit (
+    .pc(pc),
+    .active_mask(active_mask),
+    .rs1_data(rs1_data),
+    .rs2_data(rs2_data),
+    .branch_valid(branch_valid),
+    .is_jump(is_jump),
+    .branch_op(branch_op),
+    .imm(mem_imm),
+    .taken_mask(branch_taken_mask),
+    .not_taken_mask(branch_not_taken_mask),
+    .any_taken(),
+    .is_divergent(branch_divergent),
+    .branch_taken(branch_taken),
+    .branch_target(branch_target_pc),
+    .next_pc(next_pc)
+);
+
+assign warp_halt    = is_halt;
+assign warp_barrier = is_barrier;
+assign branch_join = is_join;
 
 ////////////////////////////////////////////////////////////
 // Instruction Memory
@@ -180,9 +221,9 @@ warp_scoreboard #(
     .rst(rst),
 
     .query_warp_id(warp_id),
-    .query_uses_rs1(is_vec_alu || mem_valid),
+    .query_uses_rs1(is_vec_alu || mem_valid || branch_valid),
     .query_rs1(rf_rs1),
-    .query_uses_rs2(is_vec_alu || is_mem_store),
+    .query_uses_rs2(is_vec_alu || is_mem_store || branch_valid),
     .query_rs2(rf_rs2),
     .query_writes_rd(is_vec_alu || is_mem_load),
     .query_rd(core_rf_rd),
@@ -333,7 +374,14 @@ core
     .mem_valid(mem_valid),
     .mem_write(mem_write),
     .mem_shared(mem_shared),
-    .mem_imm(mem_imm)
+    .mem_imm(mem_imm),
+
+    .branch_valid(branch_valid),
+    .is_jump(is_jump),
+    .is_halt(is_halt),
+    .is_join(is_join),
+    .is_barrier(is_barrier),
+    .branch_op(branch_op)
 );
 
 ////////////////////////////////////////////////////////////
@@ -434,10 +482,11 @@ vector_dmem #(
     .rdata(lsu_mem_rdata)
 );
 
-assign dbg_rf_rs1   = rf_rs1;
-assign dbg_rf_rs2   = rf_rs2;
-assign dbg_rf_rd    = wb_rd;
-assign dbg_rf_we    = wb_we;
-assign dbg_rf_wdata = wb_wdata;
+assign dbg_rf_rs1       = rf_rs1;
+assign dbg_rf_rs2       = rf_rs2;
+assign dbg_rf_rd        = wb_rd;
+assign dbg_rf_we        = wb_we;
+assign warp_has_pending = sb_warp_has_pending;
+assign dbg_rf_wdata     = wb_wdata;
 
 endmodule

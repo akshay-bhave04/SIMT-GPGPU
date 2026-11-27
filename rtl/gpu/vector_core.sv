@@ -41,7 +41,15 @@ module vector_core
     output logic               mem_valid,
     output logic               mem_write,
     output logic               mem_shared,
-    output logic signed [31:0] mem_imm
+    output logic signed [31:0] mem_imm,
+
+    // Phase 5.2 Control-Flow Decode Outputs
+    output logic               branch_valid,
+    output logic               is_jump,
+    output logic               is_halt,
+    output logic               is_join,
+    output logic               is_barrier,
+    output logic [2:0]         branch_op
 );
 
 logic vector_enable;
@@ -89,7 +97,13 @@ vector_decoder decoder(
     .mem_valid(mem_valid),
     .mem_write(mem_write),
     .mem_shared(mem_shared),
-    .imm(mem_imm)
+    .imm(mem_imm),
+    .branch_valid(branch_valid),
+    .is_jump(is_jump),
+    .is_halt(is_halt),
+    .is_join(is_join),
+    .is_barrier(is_barrier),
+    .branch_op(branch_op)
 );
 
 vector_alu #(

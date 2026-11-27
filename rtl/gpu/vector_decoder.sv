@@ -17,7 +17,15 @@ module vector_decoder
     output logic               mem_valid,
     output logic               mem_write,
     output logic               mem_shared,
-    output logic signed [31:0] imm
+    output logic signed [31:0] imm,
+
+    // Phase 5.2 Control-Flow Decode Outputs (CUSTOM-1)
+    output logic               branch_valid,
+    output logic               is_jump,
+    output logic               is_halt,
+    output logic               is_join,
+    output logic               is_barrier,
+    output logic [2:0]         branch_op
 );
 
 logic [6:0] opcode;
@@ -46,6 +54,12 @@ begin
     mem_write     = 1'b0;
     mem_shared    = 1'b0;
     imm           = 32'sd0;
+    branch_valid  = 1'b0;
+    is_jump       = 1'b0;
+    is_halt       = 1'b0;
+    is_join       = 1'b0;
+    is_barrier    = 1'b0;
+    branch_op     = funct3;
 
     //---------------------------------
     // Vector ALU Instructions (CUSTOM-2)
@@ -134,6 +148,56 @@ begin
                 mem_write     = 1'b0;
                 mem_shared    = 1'b0;
                 imm           = 32'sd0;
+            end
+
+        endcase
+
+    end
+
+    //---------------------------------
+    // SIMT Control-Flow Instructions (CUSTOM-1)
+    //---------------------------------
+
+    else if (opcode == 7'b0101011)
+    begin
+
+        case (funct3)
+
+            3'b000, // VBEQ (B-type)
+            3'b001, // VBNE (B-type)
+            3'b010, // VBLT (B-type)
+            3'b011: // VBGE (B-type)
+            begin
+                branch_valid = 1'b1;
+                imm          = {{19{instr[31]}}, instr[31], instr[7], instr[30:25], instr[11:8], 1'b0};
+            end
+
+            3'b100: // JMP (I-type PC-relative jump)
+            begin
+                is_jump = 1'b1;
+                imm     = {{20{instr[31]}}, instr[31:20]};
+            end
+
+            3'b101: // JOIN (SIMT Divergence Reconvergence)
+            begin
+                is_join = 1'b1;
+            end
+
+            3'b110: // BAR.SYNC (Warp Barrier Synchronization)
+            begin
+                is_barrier = 1'b1;
+            end
+
+            3'b111: // HALT (Warp termination)
+            begin
+                is_halt = 1'b1;
+            end
+
+            default:
+            begin
+                branch_valid = 1'b0;
+                is_jump      = 1'b0;
+                is_halt      = 1'b0;
             end
 
         endcase
