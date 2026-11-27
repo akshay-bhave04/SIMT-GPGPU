@@ -11,12 +11,19 @@ module vector_decoder
 
     output logic [4:0]  vs1,
     output logic [4:0]  vs2,
-    output logic [4:0]  vd
+    output logic [4:0]  vd,
+
+    // Phase 4 Memory Decode Outputs
+    output logic               mem_valid,
+    output logic               mem_write,
+    output logic               mem_shared,
+    output logic signed [31:0] imm
 );
 
 logic [6:0] opcode;
 logic [2:0] funct3;
 logic [6:0] funct7;
+
 always_comb
 begin
 
@@ -32,21 +39,25 @@ begin
     // Defaults
     //---------------------------------
 
-    vector_enable = 0;
-    vector_write  = 0;
+    vector_enable = 1'b0;
+    vector_write  = 1'b0;
     alu_op        = 4'b0000;
+    mem_valid     = 1'b0;
+    mem_write     = 1'b0;
+    mem_shared    = 1'b0;
+    imm           = 32'sd0;
 
     //---------------------------------
-    // Vector Instructions
+    // Vector ALU Instructions (CUSTOM-2)
     //---------------------------------
 
-    if(opcode == 7'b1011011)
+    if (opcode == 7'b1011011)
     begin
 
-        vector_enable = 1;
-        vector_write  = 1;
+        vector_enable = 1'b1;
+        vector_write  = 1'b1;
 
-        case(funct3)
+        case (funct3)
 
             3'b000: alu_op = 4'b0000; // VADD
             3'b001: alu_op = 4'b0001; // VSUB
@@ -57,9 +68,72 @@ begin
 
             default:
             begin
-                vector_enable = 0;
-                vector_write  = 0;
-                alu_op = 4'b0000;
+                vector_enable = 1'b0;
+                vector_write  = 1'b0;
+                alu_op        = 4'b0000;
+            end
+
+        endcase
+
+    end
+
+    //---------------------------------
+    // Vector Memory Instructions (CUSTOM-0)
+    //---------------------------------
+
+    else if (opcode == 7'b0001011)
+    begin
+
+        case (funct3)
+
+            3'b000: // VLOAD (Global I-type)
+            begin
+                vector_enable = 1'b1;
+                vector_write  = 1'b1;
+                mem_valid     = 1'b1;
+                mem_write     = 1'b0;
+                mem_shared    = 1'b0;
+                imm           = {{20{instr[31]}}, instr[31:20]};
+            end
+
+            3'b001: // VSTORE (Global S-type)
+            begin
+                vector_enable = 1'b1;
+                vector_write  = 1'b0;
+                mem_valid     = 1'b1;
+                mem_write     = 1'b1;
+                mem_shared    = 1'b0;
+                imm           = {{20{instr[31]}}, instr[31:25], instr[11:7]};
+            end
+
+            3'b010: // SLOAD (Shared I-type)
+            begin
+                vector_enable = 1'b1;
+                vector_write  = 1'b1;
+                mem_valid     = 1'b1;
+                mem_write     = 1'b0;
+                mem_shared    = 1'b1;
+                imm           = {{20{instr[31]}}, instr[31:20]};
+            end
+
+            3'b011: // SSTORE (Shared S-type)
+            begin
+                vector_enable = 1'b1;
+                vector_write  = 1'b0;
+                mem_valid     = 1'b1;
+                mem_write     = 1'b1;
+                mem_shared    = 1'b1;
+                imm           = {{20{instr[31]}}, instr[31:25], instr[11:7]};
+            end
+
+            default:
+            begin
+                vector_enable = 1'b0;
+                vector_write  = 1'b0;
+                mem_valid     = 1'b0;
+                mem_write     = 1'b0;
+                mem_shared    = 1'b0;
+                imm           = 32'sd0;
             end
 
         endcase

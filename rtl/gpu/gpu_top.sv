@@ -78,6 +78,7 @@ logic halted_out;
 logic [XLEN-1:0] pc_out;
 logic [LANES-1:0] active_mask_out;
 logic [XLEN-1:0] next_pc_unused;
+logic processor_stall;
 logic [$clog2(NUM_REGS)-1:0] dbg_rf_rs1;
 logic [$clog2(NUM_REGS)-1:0] dbg_rf_rs2;
 logic [$clog2(NUM_REGS)-1:0] dbg_rf_rd;
@@ -114,10 +115,10 @@ context_table
     .prog_active_mask(ctx_active_mask),
 
     //------------------------------------------------------------
-    // Runtime
+    // Runtime (Hold PC when processor stalls on hazard/backpressure)
     //------------------------------------------------------------
 
-    .exec_write_enable(start),
+    .exec_write_enable(start && !processor_stall),
     .exec_warp_id(active_warp),
     .exec_next_pc(next_pc_unused)
 );
@@ -149,6 +150,8 @@ processor
 
     .active_mask(active_mask_out),
 
+    .stall(processor_stall),
+
     .pc(current_pc),
     .next_pc(next_pc_unused),
 
@@ -166,7 +169,7 @@ processor
 );
 
 always @(posedge clk) begin
-    if (start)
+    if (start && !processor_stall)
         $display(
             "EXEC UPDATE: warp=%0d next_pc=%08h",
             active_warp,

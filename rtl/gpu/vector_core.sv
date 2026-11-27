@@ -35,7 +35,13 @@ module vector_core
     output logic [LANES*WIDTH-1:0] debug_v3,
     output logic [$clog2(NUM_REGS)-1:0] rf_rs1,
     output logic [$clog2(NUM_REGS)-1:0] rf_rs2,
-    output logic [LANES*WIDTH-1:0] dbg_alu_result
+    output logic [LANES*WIDTH-1:0] dbg_alu_result,
+
+    // Phase 4 Memory Control Outputs
+    output logic               mem_valid,
+    output logic               mem_write,
+    output logic               mem_shared,
+    output logic signed [31:0] mem_imm
 );
 
 logic vector_enable;
@@ -55,7 +61,8 @@ assign rf_rd = we_init ?
                init_addr :
                vd[$clog2(NUM_REGS)-1:0];
 
-assign rf_we = we_init | vector_write;
+// ALU writes immediately; memory loads write asynchronously via LSU/SMEM response
+assign rf_we = we_init | (vector_write && !mem_valid);
 
 logic [LANES*WIDTH-1:0] masked_result;
 
@@ -65,7 +72,7 @@ active_thread_mask #(
 ) lane_mask (
     .active_mask(active_mask),
     .new_data(alu_result),
-    .old_data(rs1_data),      // temporary until full write-back redesign
+    .old_data(rs1_data),
     .masked_data(masked_result)
 );
 
@@ -78,7 +85,11 @@ vector_decoder decoder(
     .alu_op(alu_op),
     .vs1(vs1),
     .vs2(vs2),
-    .vd(vd)
+    .vd(vd),
+    .mem_valid(mem_valid),
+    .mem_write(mem_write),
+    .mem_shared(mem_shared),
+    .imm(mem_imm)
 );
 
 vector_alu #(
