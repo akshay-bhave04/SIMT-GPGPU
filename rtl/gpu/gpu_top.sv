@@ -13,6 +13,7 @@ module gpu_top
     input  logic clk,
     input  logic rst,
     input  logic soft_rst = 1'b0,
+    input  logic perf_clear = 1'b0,
 
     //------------------------------------------------------------
     // Scheduler
@@ -57,6 +58,14 @@ module gpu_top
 
     output logic [NUM_WARPS-1:0] valid_warps_out,
     output logic [NUM_WARPS-1:0] halted_warps_out,
+    output logic [31:0]          perf_cycles,
+    output logic [31:0]          perf_warp_insts,
+    output logic [31:0]          perf_active_lanes,
+    output logic [31:0]          perf_stall_cycles,
+    output logic [31:0]          perf_div_branches,
+    output logic [31:0]          perf_gmem_insts,
+    output logic [31:0]          perf_smem_insts,
+    output logic [31:0]          perf_smem_conflicts,
 
     //------------------------------------------------------------
     // Status & Debug
@@ -91,9 +100,11 @@ logic [NUM_WARPS-1:0] warp_barrier_wait;
 logic [NUM_WARPS-1:0] warp_ready_mask;
 logic                 any_warp_ready;
 logic                 barrier_released;
+logic                 lsu_busy;
+logic                 smem_busy;
 
 assign warp_ready_mask  = valid_mask_out & ~halted_mask_out & ~warp_has_pending & ~warp_barrier_wait;
-assign all_warps_halted = (valid_mask_out != '0) && ((valid_mask_out & ~halted_mask_out) == '0);
+assign all_warps_halted = (valid_mask_out != '0) && ((valid_mask_out & ~halted_mask_out) == '0) && !lsu_busy && !smem_busy;
 
 warp_scheduler #(
     .NUM_WARPS(NUM_WARPS),
@@ -262,6 +273,11 @@ processor
 
     .stall(processor_stall),
     .warp_has_pending(warp_has_pending),
+    .lsu_busy(lsu_busy),
+    .smem_busy(smem_busy),
+    .perf_gmem_issue(perf_gmem_issue),
+    .perf_smem_issue(perf_smem_issue),
+    .perf_smem_conflict(perf_smem_conflict),
     .warp_halt(processor_warp_halt),
     .warp_barrier(processor_warp_barrier),
     .branch_join(branch_join),
@@ -284,6 +300,30 @@ processor
     .dbg_rf_rd (dbg_rf_rd),
     .dbg_rf_we (dbg_rf_we),
     .dbg_rf_wdata(dbg_rf_wdata)
+);
+
+logic perf_gmem_issue, perf_smem_issue, perf_smem_conflict;
+
+perf_counters #(.LANES(LANES)) u_perf (
+    .clk(clk),
+    .rst(gpu_rst),
+    .clear(perf_clear),
+    .gpu_active(start && !all_warps_halted),
+    .inst_retire(effective_start && !processor_stall),
+    .active_mask(active_mask_out),
+    .stall_cycle(effective_start && processor_stall),
+    .divergent_branch(branch_divergent),
+    .gmem_issue(perf_gmem_issue),
+    .smem_issue(perf_smem_issue),
+    .smem_bank_conflict(perf_smem_conflict),
+    .cycle_count(perf_cycles),
+    .warp_inst_count(perf_warp_insts),
+    .thread_inst_count(perf_active_lanes),
+    .stall_count(perf_stall_cycles),
+    .div_branch_count(perf_div_branches),
+    .gmem_inst_count(perf_gmem_insts),
+    .smem_inst_count(perf_smem_insts),
+    .smem_conflict_count(perf_smem_conflicts)
 );
 
 always @(posedge clk) begin

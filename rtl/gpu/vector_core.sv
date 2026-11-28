@@ -13,6 +13,7 @@ module vector_core
     input logic [31:0] instr,
     input logic [LANES*WIDTH-1:0] rs1_data,
     input logic [LANES*WIDTH-1:0] rs2_data,
+    input logic [LANES*WIDTH-1:0] rd_old_data,
     input logic we_init,
     input logic [$clog2(NUM_REGS)-1:0] init_addr,
     input logic [LANES*WIDTH-1:0] init_data,
@@ -80,7 +81,7 @@ active_thread_mask #(
 ) lane_mask (
     .active_mask(active_mask),
     .new_data(alu_result),
-    .old_data(rs1_data),
+    .old_data(rd_old_data),
     .masked_data(masked_result)
 );
 

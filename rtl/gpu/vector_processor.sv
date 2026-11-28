@@ -39,6 +39,11 @@ module vector_processor
 
     output logic stall,
     output logic [NUM_WARPS-1:0] warp_has_pending,
+    output logic lsu_busy,
+    output logic smem_busy,
+    output logic perf_gmem_issue,
+    output logic perf_smem_issue,
+    output logic perf_smem_conflict,
     output logic                 warp_halt,
     output logic                 warp_barrier,
     output logic                 branch_join,
@@ -358,6 +363,7 @@ core
 
     .rs1_data(rs1_data),
     .rs2_data(rs2_data),
+    .rd_old_data(rs3_data),
 
     .debug_v0_in(debug_v0_bank),
     .debug_v1_in(debug_v1_bank),
@@ -507,6 +513,11 @@ assign dbg_rf_rs2       = rf_rs2;
 assign dbg_rf_rd        = wb_rd;
 assign dbg_rf_we        = wb_we;
 assign warp_has_pending = sb_warp_has_pending;
+assign lsu_busy         = !lsu_req_ready;
+assign smem_busy        = !smem_req_ready;
+assign perf_gmem_issue  = gmem_issue;
+assign perf_smem_issue  = smem_issue;
+assign perf_smem_conflict = smem_bank_conflict;
 assign dbg_rf_wdata     = wb_wdata;
 
 endmodule

@@ -56,6 +56,19 @@ module gpu_mmio_ctrl #(
     output logic [XLEN-1:0]          host_dmem_addr,
     output logic [WIDTH-1:0]         host_dmem_wdata,
     input  logic [WIDTH-1:0]         host_dmem_rdata,
+    //------------------------------------------------------------
+    // Hardware Performance Counters (0x8000_0040 .. 0x8000_005C)
+    //------------------------------------------------------------
+    output logic                     perf_clear,
+    input  logic [31:0]              perf_cycles,
+    input  logic [31:0]              perf_warp_insts,
+    input  logic [31:0]              perf_active_lanes,
+    input  logic [31:0]              perf_stall_cycles,
+    input  logic [31:0]              perf_div_branches,
+    input  logic [31:0]              perf_gmem_insts,
+    input  logic [31:0]              perf_smem_insts,
+    input  logic [31:0]              perf_smem_conflicts,
+
 
     //------------------------------------------------------------
     // Completion Interrupt Output
@@ -166,6 +179,7 @@ module gpu_mmio_ctrl #(
             cfg_warp_valid      <= 1'b1;
             cfg_warp_halted     <= 1'b0;
             cfg_commit_pulse    <= 1'b0;
+            perf_clear          <= 1'b0;
 
             dma_src_addr        <= 32'd0;
             dma_dst_addr        <= 32'd0;
@@ -176,6 +190,7 @@ module gpu_mmio_ctrl #(
             // Default single-cycle pulses
             cfg_commit_pulse <= 1'b0;
             ctrl_soft_rst    <= 1'b0;
+            perf_clear       <= 1'b0;
 
             // Latch rising edge of all_warps_halted while kernel is running
             all_halted_q <= all_warps_halted;
@@ -215,6 +230,12 @@ module gpu_mmio_ctrl #(
                         if (mmio_wdata[0])
                             irq_pending <= 1'b0;
                     end
+
+                    16'h000C: begin // PERF_CTRL (W1P clear counters)
+                        if (mmio_wdata[0])
+                            perf_clear <= 1'b1;
+                    end
+
 
                     16'h0010: begin // WARP_CFG_SEL
                         cfg_warp_sel <= mmio_wdata[WARP_ID_WIDTH-1:0];
@@ -276,6 +297,14 @@ module gpu_mmio_ctrl #(
                 16'h0020: mmio_rdata = dma_src_addr;
                 16'h0024: mmio_rdata = dma_dst_addr;
                 16'h0028: mmio_rdata = {14'd0, dma_busy, dma_dir_gpu_to_host, dma_rem_words};
+                16'h0040: mmio_rdata = perf_cycles;
+                16'h0044: mmio_rdata = perf_warp_insts;
+                16'h0048: mmio_rdata = perf_active_lanes;
+                16'h004C: mmio_rdata = perf_stall_cycles;
+                16'h0050: mmio_rdata = perf_div_branches;
+                16'h0054: mmio_rdata = perf_gmem_insts;
+                16'h0058: mmio_rdata = perf_smem_insts;
+                16'h005C: mmio_rdata = perf_smem_conflicts;
                 default:  mmio_rdata = 32'd0;
             endcase
         end

@@ -71,14 +71,19 @@ begin
         vector_enable = 1'b1;
         vector_write  = 1'b1;
 
-        case (funct3)
+        case ({funct7,funct3})
 
-            3'b000: alu_op = 4'b0000; // VADD
-            3'b001: alu_op = 4'b0001; // VSUB
-            3'b010: alu_op = 4'b0010; // VAND
-            3'b011: alu_op = 4'b0011; // VOR
-            3'b100: alu_op = 4'b0100; // VXOR
-            3'b101: alu_op = 4'b0101; // VMUL
+            {7'b0000000, 3'b000}: alu_op = 4'b0000; // VADD
+            {7'b0000000, 3'b001}: alu_op = 4'b0001; // VSUB
+            {7'b0000000, 3'b010}: alu_op = 4'b0010; // VAND
+            {7'b0000000, 3'b011}: alu_op = 4'b0011; // VOR
+            {7'b0000000, 3'b100}: alu_op = 4'b0100; // VXOR
+            {7'b0000000, 3'b101}: alu_op = 4'b0101; // VMUL
+
+            // Phase 7.4 Graphics / Shader Math Extensions
+            {7'b0000001, 3'b000}: alu_op = 4'b0110; // VQMUL (Q16.16 signed fixed-point multiply)
+            {7'b0000001, 3'b001}: alu_op = 4'b0111; // VFADD (IEEE-754 FP32 add)
+            {7'b0000001, 3'b010}: alu_op = 4'b1000; // VFMUL (IEEE-754 FP32 multiply)
 
             default:
             begin

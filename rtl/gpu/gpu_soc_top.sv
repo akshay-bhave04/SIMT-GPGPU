@@ -84,6 +84,16 @@ module gpu_soc_top #(
     logic [WIDTH-1:0]         host_dmem_wdata;
     logic [WIDTH-1:0]         host_dmem_rdata;
 
+    logic                     perf_clear;
+    logic [31:0]              perf_cycles;
+    logic [31:0]              perf_warp_insts;
+    logic [31:0]              perf_active_lanes;
+    logic [31:0]              perf_stall_cycles;
+    logic [31:0]              perf_div_branches;
+    logic [31:0]              perf_gmem_insts;
+    logic [31:0]              perf_smem_insts;
+    logic [31:0]              perf_smem_conflicts;    
+
     // RISC-V Host CPU
     cpu_top host_cpu (
         .clk(clk),
@@ -144,6 +154,15 @@ module gpu_soc_top #(
         .host_dmem_addr(host_dmem_addr),
         .host_dmem_wdata(host_dmem_wdata),
         .host_dmem_rdata(host_dmem_rdata),
+        .perf_clear(perf_clear),
+        .perf_cycles(perf_cycles),
+        .perf_warp_insts(perf_warp_insts),
+        .perf_active_lanes(perf_active_lanes),
+        .perf_stall_cycles(perf_stall_cycles),
+        .perf_div_branches(perf_div_branches),
+        .perf_gmem_insts(perf_gmem_insts),
+        .perf_smem_insts(perf_smem_insts),
+        .perf_smem_conflicts(perf_smem_conflicts),
         .irq_out(gpu_irq)
     );
 
@@ -159,6 +178,7 @@ module gpu_soc_top #(
         .clk(clk),
         .rst(rst),
         .soft_rst(gpu_soft_rst),
+        .perf_clear(perf_clear),
         .schedule_enable(gpu_schedule_enable),
         .ctx_write_enable(ctx_write_enable),
         .ctx_write_warp(ctx_write_warp),
@@ -179,6 +199,14 @@ module gpu_soc_top #(
         .host_dmem_rdata(host_dmem_rdata),
         .valid_warps_out(valid_warps),
         .halted_warps_out(halted_warps),
+        .perf_cycles(perf_cycles),
+        .perf_warp_insts(perf_warp_insts),
+        .perf_active_lanes(perf_active_lanes),
+        .perf_stall_cycles(perf_stall_cycles),
+        .perf_div_branches(perf_div_branches),
+        .perf_gmem_insts(perf_gmem_insts),
+        .perf_smem_insts(perf_smem_insts),
+        .perf_smem_conflicts(perf_smem_conflicts),
         .all_warps_halted(gpu_all_warps_halted),
         .active_warp(),
         .current_pc(),
