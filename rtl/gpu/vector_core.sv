@@ -14,6 +14,7 @@ module vector_core
     input logic [LANES*WIDTH-1:0] rs1_data,
     input logic [LANES*WIDTH-1:0] rs2_data,
     input logic [LANES*WIDTH-1:0] rd_old_data,
+    input logic [1:0]             warp_id,
     input logic we_init,
     input logic [$clog2(NUM_REGS)-1:0] init_addr,
     input logic [LANES*WIDTH-1:0] init_data,
@@ -25,7 +26,7 @@ module vector_core
 
     output logic [$clog2(NUM_REGS)-1:0] rf_rd,
     output logic rf_we,
-    output logic [3:0] dbg_op,
+    output logic [4:0] dbg_op,
     output logic [4:0] dbg_vs1,
     output logic [4:0] dbg_vs2,
     output logic [4:0] dbg_vd,
@@ -55,7 +56,8 @@ module vector_core
 
 logic vector_enable;
 logic vector_write;
-logic [3:0] alu_op;
+logic [4:0] alu_op;
+logic [7:0] alu_imm8;
 
 logic [4:0] vs1;
 logic [4:0] vs2;
@@ -92,6 +94,7 @@ vector_decoder decoder(
     .vector_enable(vector_enable),
     .vector_write(vector_write),
     .alu_op(alu_op),
+    .alu_imm8(alu_imm8),
     .vs1(vs1),
     .vs2(vs2),
     .vd(vd),
@@ -114,6 +117,9 @@ vector_alu #(
 valu(
     .a(rs1_data),
     .b(rs2_data),
+    .c(rd_old_data),
+    .warp_id(warp_id),
+    .imm8(alu_imm8),
     .op(alu_op),
     .result(alu_result)
 );

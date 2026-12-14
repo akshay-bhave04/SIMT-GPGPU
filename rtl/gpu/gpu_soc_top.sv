@@ -92,7 +92,13 @@ module gpu_soc_top #(
     logic [31:0]              perf_div_branches;
     logic [31:0]              perf_gmem_insts;
     logic [31:0]              perf_smem_insts;
-    logic [31:0]              perf_smem_conflicts;    
+    logic [31:0]              perf_smem_conflicts;
+    logic [31:0]              perf_stall_mem;
+    logic [31:0]              perf_stall_scoreboard;
+    logic [31:0]              perf_stall_barrier;
+    logic [31:0]              perf_stall_bank;
+    logic [31:0]              perf_instr_retired;
+    logic [31:0]              perf_lane_ops_active;    
 
     // RISC-V Host CPU
     cpu_top host_cpu (
@@ -163,6 +169,12 @@ module gpu_soc_top #(
         .perf_gmem_insts(perf_gmem_insts),
         .perf_smem_insts(perf_smem_insts),
         .perf_smem_conflicts(perf_smem_conflicts),
+        .perf_stall_mem(perf_stall_mem),
+        .perf_stall_scoreboard(perf_stall_scoreboard),
+        .perf_stall_barrier(perf_stall_barrier),
+        .perf_stall_bank(perf_stall_bank),
+        .perf_instr_retired(perf_instr_retired),
+        .perf_lane_ops_active(perf_lane_ops_active),
         .irq_out(gpu_irq)
     );
 
@@ -207,6 +219,12 @@ module gpu_soc_top #(
         .perf_gmem_insts(perf_gmem_insts),
         .perf_smem_insts(perf_smem_insts),
         .perf_smem_conflicts(perf_smem_conflicts),
+        .perf_stall_mem(perf_stall_mem),
+        .perf_stall_scoreboard(perf_stall_scoreboard),
+        .perf_stall_barrier(perf_stall_barrier),
+        .perf_stall_bank(perf_stall_bank),
+        .perf_instr_retired(perf_instr_retired),
+        .perf_lane_ops_active(perf_lane_ops_active),
         .all_warps_halted(gpu_all_warps_halted),
         .active_warp(),
         .current_pc(),

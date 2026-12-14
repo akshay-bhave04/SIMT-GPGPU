@@ -35,6 +35,8 @@ module tb_diff_verify;
     logic perf_clear = 1'b0;
     logic [31:0] perf_cycles, perf_warp_insts, perf_active_lanes, perf_stall_cycles;
     logic [31:0] perf_div_branches, perf_gmem_insts, perf_smem_insts, perf_smem_conflicts;
+    logic [31:0] perf_stall_mem, perf_stall_scoreboard, perf_stall_barrier, perf_stall_bank;
+    logic [31:0] perf_instr_retired, perf_lane_ops_active;
 
     gpu_top #(
         .LANES(LANES), .WIDTH(WIDTH), .NUM_REGS(NUM_REGS),
@@ -118,7 +120,7 @@ module tb_diff_verify;
 
         // Dump final DMEM (first 64 words) & all Warp registers to hex files
         fd = $fopen("obj_dir/diff_verify/rtl_dmem_out.hex", "w");
-        for (int i = 0; i < 64; i++) $fdisplay(fd, "%08x", dut.processor.dmem_unit.mem[i]);
+        for (int i = 0; i < 128; i++) $fdisplay(fd, "%08x", dut.processor.dmem_unit.mem[i]);
         $fclose(fd);
 
         fd = $fopen("obj_dir/diff_verify/rtl_regs_out.hex", "w");

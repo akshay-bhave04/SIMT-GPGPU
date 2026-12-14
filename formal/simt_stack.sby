@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -sv formal/formal_props.sv rtl/gpu/simt_stack.sv
+prep -top formal_simt_stack
+
+[files]
+formal/formal_props.sv
+rtl/gpu/simt_stack.sv

@@ -34,6 +34,7 @@ module tb_simt_divergence;
     logic perf_clear = 1'b0;
     logic [31:0] perf_cycles, perf_warp_insts, perf_active_lanes, perf_stall_cycles;
     logic [31:0] perf_div_branches, perf_gmem_insts, perf_smem_insts, perf_smem_conflicts;
+    logic [31:0] perf_stall_mem, perf_stall_scoreboard, perf_stall_barrier, perf_stall_bank, perf_instr_retired, perf_lane_ops_active;
     gpu_top #(
         .LANES(LANES), .WIDTH(WIDTH), .NUM_REGS(NUM_REGS),
         .NUM_WARPS(NUM_WARPS), .WARP_ID_WIDTH(WARP_ID_WIDTH)

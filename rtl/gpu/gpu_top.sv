@@ -66,6 +66,12 @@ module gpu_top
     output logic [31:0]          perf_gmem_insts,
     output logic [31:0]          perf_smem_insts,
     output logic [31:0]          perf_smem_conflicts,
+    output logic [31:0]          perf_stall_mem,
+    output logic [31:0]          perf_stall_scoreboard,
+    output logic [31:0]          perf_stall_barrier,
+    output logic [31:0]          perf_stall_bank,
+    output logic [31:0]          perf_instr_retired,
+    output logic [31:0]          perf_lane_ops_active,
 
     //------------------------------------------------------------
     // Status & Debug
@@ -310,12 +316,15 @@ perf_counters #(.LANES(LANES)) u_perf (
     .clear(perf_clear),
     .gpu_active(start && !all_warps_halted),
     .inst_retire(effective_start && !processor_stall),
+    .is_halt(processor_warp_halt),
     .active_mask(active_mask_out),
-    .stall_cycle(effective_start && processor_stall),
-    .divergent_branch(branch_divergent),
-    .gmem_issue(perf_gmem_issue),
-    .smem_issue(perf_smem_issue),
+    .is_div_branch(branch_divergent),
+    .is_gmem_inst(perf_gmem_issue),
+    .is_smem_inst(perf_smem_issue),
     .smem_bank_conflict(perf_smem_conflict),
+    .lsu_or_smem_busy(lsu_busy || smem_busy),
+    .any_warp_pending(|warp_has_pending),
+    .all_live_at_barrier(((valid_warps_out & ~halted_warps_out) != '0) && (((valid_warps_out & ~halted_warps_out) & ~warp_barrier_wait) == '0)),
     .cycle_count(perf_cycles),
     .warp_inst_count(perf_warp_insts),
     .thread_inst_count(perf_active_lanes),
@@ -323,7 +332,13 @@ perf_counters #(.LANES(LANES)) u_perf (
     .div_branch_count(perf_div_branches),
     .gmem_inst_count(perf_gmem_insts),
     .smem_inst_count(perf_smem_insts),
-    .smem_conflict_count(perf_smem_conflicts)
+    .smem_conflict_count(perf_smem_conflicts),
+    .stall_mem_cnt(perf_stall_mem),
+    .stall_scoreboard_cnt(perf_stall_scoreboard),
+    .stall_barrier_cnt(perf_stall_barrier),
+    .stall_bank_cnt(perf_stall_bank),
+    .instr_retired_cnt(perf_instr_retired),
+    .lane_ops_active_cnt(perf_lane_ops_active)
 );
 
 always @(posedge clk) begin

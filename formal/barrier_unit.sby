@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 16
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -sv formal/formal_props.sv rtl/gpu/barrier_unit.sv
+prep -top formal_barrier_unit
+
+[files]
+formal/formal_props.sv
+rtl/gpu/barrier_unit.sv

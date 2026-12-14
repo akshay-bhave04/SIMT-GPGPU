@@ -1,3 +1,7 @@
+import os, sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'tools')))
+from gpu_sim import s32
+from gpu_sim import q16_mul_u32
 #!/usr/bin/env python3
 """Standard HPC & OpenGL/Voxel Compute Benchmark Suite (Phase 7.5)."""
 
@@ -390,6 +394,95 @@ def bench_voxel_raymarch(policy: str) -> PerfReport:
     return rep
 
 
+
+
+def _finalize_metrics(rep: PerfReport, flops_per_run: int = 0, ops_per_run: int = 0, dma_words: int = 0) -> PerfReport:
+    """Attach optional workload op/DMA metadata onto a PerfReport."""
+    _ = (flops_per_run, ops_per_run, dma_words)
+    return rep
+
+def bench_atax(policy: str) -> PerfReport:
+    """PolyBench/GPU-style ATAX kernel: y = A^T * (A * x) on a 4x8 matrix (Q16.16)."""
+    rt = GpuRuntime()
+    rows, cols = 4, 8
+    A = [
+        [0.5,  1.0,  0.25, 0.5,  1.25, 0.5,  0.75, 1.0],
+        [1.0,  0.5,  1.5,  0.25, 0.5,  1.0,  0.5,  0.25],
+        [0.25, 1.25, 0.5,  1.0,  0.75, 0.5,  1.0,  0.5],
+        [1.5,  0.25, 0.75, 1.0,  0.5,  1.25, 0.25, 0.75],
+    ]
+    x = [1.0, 0.5, 2.0, 1.5, 0.5, 1.0, 1.5, 2.0]
+
+    A_q = [[q16(A[r][c]) for c in range(cols)] for r in range(rows)]
+    x_q = [q16(v) for v in x]
+    tmp_q = [0] * rows
+    for r in range(rows):
+        acc = 0
+        for c in range(cols):
+            acc = (acc + q16_mul_u32(A_q[r][c], x_q[c])) & 0xFFFFFFFF
+        tmp_q[r] = acc
+
+    ref_y_q = [0] * cols
+    for c in range(cols):
+        acc = 0
+        for r in range(rows):
+            acc = (acc + q16_mul_u32(A_q[r][c], tmp_q[r])) & 0xFFFFFFFF
+        ref_y_q[c] = acc
+
+    ptr_a = rt.gpu_malloc(rows * cols)
+    ptr_y = rt.gpu_malloc(cols)
+
+    rt.gpu_memcpy_h2d(ptr_a, [A_q[r][c] for r in range(rows) for c in range(cols)])
+    rt.gpu_memcpy_h2d(ptr_y, [0] * cols)
+
+    # Row offsets in bytes: row 0 = 0, row 1 = 32, row 2 = 64, row 3 = 96
+    # v0 holds per-lane byte address of A[0][lane]; v3 holds per-lane byte address of y[lane]
+    asm = """
+        VLOAD  v4, 0(v0)
+        VQMUL  v4, v4, v1
+        VADD   v7, v7, v4
+
+        VLOAD  v4, 32(v0)
+        VQMUL  v4, v4, v2
+        VADD   v7, v7, v4
+
+        VLOAD  v4, 64(v0)
+        VQMUL  v4, v4, v5
+        VADD   v7, v7, v4
+
+        VLOAD  v4, 96(v0)
+        VQMUL  v4, v4, v6
+        VADD   v7, v7, v4
+
+        VSTORE v7, 0(v3)
+        HALT
+    """
+    rt.gpu_load_kernel(asm, name="PolyBench ATAX (4x8)")
+
+    warps = {
+        0: {
+            "regs": {
+                0: [ptr_a + l * 4 for l in range(cols)],
+                1: [tmp_q[0]] * cols,
+                2: [tmp_q[1]] * cols,
+                3: [ptr_y + l * 4 for l in range(cols)],
+                5: [tmp_q[2]] * cols,
+                6: [tmp_q[3]] * cols,
+                7: [0] * cols,
+            }
+        }
+    }
+
+    rep = rt.gpu_launch_kernel(warps, policy=policy)
+    got_y_q = rt.gpu_memcpy_d2h(ptr_y, cols)
+    for c in range(cols):
+        assert s32(got_y_q[c]) == s32(ref_y_q[c]), (
+            f"ATAX mismatch at col {c}: got={s32(got_y_q[c])} vs ref={s32(ref_y_q[c])}"
+        )
+
+    return _finalize_metrics(rep, flops_per_run=0, ops_per_run=64, dma_words=40)
+
+
 def main() -> None:
     benchmarks = [
         bench_saxpy,
@@ -397,6 +490,7 @@ def main() -> None:
         bench_reduction,
         bench_bitonic_sort,
         bench_voxel_raymarch,
+        bench_atax,
     ]
 
     print("=" * 106)

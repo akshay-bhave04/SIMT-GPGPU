@@ -7,7 +7,8 @@ module vector_decoder
     output logic        vector_enable,
     output logic        vector_write,
 
-    output logic [3:0]  alu_op,
+    output logic [4:0]  alu_op,
+    output logic [7:0]  alu_imm8,
 
     output logic [4:0]  vs1,
     output logic [4:0]  vs2,
@@ -49,7 +50,8 @@ begin
 
     vector_enable = 1'b0;
     vector_write  = 1'b0;
-    alu_op        = 4'b0000;
+    alu_op        = 5'd0;
+    alu_imm8      = 8'd0;
     mem_valid     = 1'b0;
     mem_write     = 1'b0;
     mem_shared    = 1'b0;
@@ -73,23 +75,24 @@ begin
 
         case ({funct7,funct3})
 
-            {7'b0000000, 3'b000}: alu_op = 4'b0000; // VADD
-            {7'b0000000, 3'b001}: alu_op = 4'b0001; // VSUB
-            {7'b0000000, 3'b010}: alu_op = 4'b0010; // VAND
-            {7'b0000000, 3'b011}: alu_op = 4'b0011; // VOR
-            {7'b0000000, 3'b100}: alu_op = 4'b0100; // VXOR
-            {7'b0000000, 3'b101}: alu_op = 4'b0101; // VMUL
+            {7'b0000000, 3'b000}: alu_op = 5'b00000; // VADD
+            {7'b0000000, 3'b001}: alu_op = 5'b00001; // VSUB
+            {7'b0000000, 3'b010}: alu_op = 5'b00010; // VAND
+            {7'b0000000, 3'b011}: alu_op = 5'b00011; // VOR
+            {7'b0000000, 3'b100}: alu_op = 5'b00100; // VXOR
+            {7'b0000000, 3'b101}: alu_op = 5'b00101; // VMUL
 
             // Phase 7.4 Graphics / Shader Math Extensions
-            {7'b0000001, 3'b000}: alu_op = 4'b0110; // VQMUL (Q16.16 signed fixed-point multiply)
-            {7'b0000001, 3'b001}: alu_op = 4'b0111; // VFADD (IEEE-754 FP32 add)
-            {7'b0000001, 3'b010}: alu_op = 4'b1000; // VFMUL (IEEE-754 FP32 multiply)
+            {7'b0000001, 3'b000}: alu_op = 5'b00110; // VQMUL (Q16.16 signed fixed-point multiply)
+            {7'b0000001, 3'b001}: alu_op = 5'b00111; // VFADD (IEEE-754 FP32 add)
+            {7'b0000001, 3'b010}: alu_op = 5'b01000; // VFMUL (IEEE-754 FP32 multiply)
 
             default:
             begin
                 vector_enable = 1'b0;
                 vector_write  = 1'b0;
-                alu_op        = 4'b0000;
+                alu_op        = 5'd0;
+    alu_imm8      = 8'd0;
             end
 
         endcase

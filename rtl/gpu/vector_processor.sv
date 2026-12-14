@@ -98,7 +98,7 @@ logic [LANES*WIDTH-1:0] debug_v0_bank;
 logic [LANES*WIDTH-1:0] debug_v1_bank;
 logic [LANES*WIDTH-1:0] debug_v2_bank;
 logic [LANES*WIDTH-1:0] debug_v3_bank;
-logic [3:0] dbg_op;
+logic [4:0] dbg_op;
 
 logic [4:0] dbg_vs1;
 logic [4:0] dbg_vs2;
@@ -364,6 +364,7 @@ core
     .rs1_data(rs1_data),
     .rs2_data(rs2_data),
     .rd_old_data(rs3_data),
+    .warp_id(warp_id),
 
     .debug_v0_in(debug_v0_bank),
     .debug_v1_in(debug_v1_bank),

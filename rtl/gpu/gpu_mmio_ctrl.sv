@@ -68,6 +68,12 @@ module gpu_mmio_ctrl #(
     input  logic [31:0]              perf_gmem_insts,
     input  logic [31:0]              perf_smem_insts,
     input  logic [31:0]              perf_smem_conflicts,
+    input  logic [31:0]              perf_stall_mem,
+    input  logic [31:0]              perf_stall_scoreboard,
+    input  logic [31:0]              perf_stall_barrier,
+    input  logic [31:0]              perf_stall_bank,
+    input  logic [31:0]              perf_instr_retired,
+    input  logic [31:0]              perf_lane_ops_active,
 
 
     //------------------------------------------------------------
@@ -305,6 +311,12 @@ module gpu_mmio_ctrl #(
                 16'h0054: mmio_rdata = perf_gmem_insts;
                 16'h0058: mmio_rdata = perf_smem_insts;
                 16'h005C: mmio_rdata = perf_smem_conflicts;
+                16'h0060: mmio_rdata = perf_stall_mem;
+                16'h0064: mmio_rdata = perf_stall_scoreboard;
+                16'h0068: mmio_rdata = perf_stall_barrier;
+                16'h006C: mmio_rdata = perf_stall_bank;
+                16'h0070: mmio_rdata = perf_instr_retired;
+                16'h0074: mmio_rdata = perf_lane_ops_active;
                 default:  mmio_rdata = 32'd0;
             endcase
         end

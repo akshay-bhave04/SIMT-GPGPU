@@ -26,7 +26,7 @@ from gpu_asm import (
 
 NUM_WARPS = 4
 LANES = 8
-NUM_REGS = 8
+NUM_REGS = 32
 DMEM_WORDS = 1024
 SMEM_WORDS = 1024
 STACK_DEPTH = 8
@@ -51,12 +51,20 @@ def fp32_mul_rtz(a: int, b: int) -> int:
     sa, ea, fa = _fp32_unpack(a)
     sb, eb, fb = _fp32_unpack(b)
     sr = sa ^ sb
-    if (ea == 0 and fa == 0) or (eb == 0 and fb == 0):
-        return sr << 31
-    if ea == 0xFF or eb == 0xFF:
+    a_nan = (ea == 0xFF) and (fa != 0)
+    b_nan = (eb == 0xFF) and (fb != 0)
+    a_inf = (ea == 0xFF) and (fa == 0)
+    b_inf = (eb == 0xFF) and (fb == 0)
+    a_zero = ea == 0
+    b_zero = eb == 0
+    if a_nan or b_nan or (a_inf and b_zero) or (b_inf and a_zero):
+        return 0x7FC00000
+    if a_inf or b_inf:
         return (sr << 31) | (0xFF << 23)
-    ma = fa if ea == 0 else ((1 << 23) | fa)
-    mb = fb if eb == 0 else ((1 << 23) | fb)
+    if a_zero or b_zero:
+        return sr << 31
+    ma = (1 << 23) | fa
+    mb = (1 << 23) | fb
     mprod = ma * mb
     exp_sum = ea + eb - 127
     if (mprod >> 47) & 1:
@@ -74,16 +82,30 @@ def fp32_mul_rtz(a: int, b: int) -> int:
 def fp32_add_rtz(a: int, b: int) -> int:
     sa, ea, fa = _fp32_unpack(a)
     sb, eb, fb = _fp32_unpack(b)
-    if ea == 0 and fa == 0:
-        return b & 0xFFFFFFFF
-    if eb == 0 and fb == 0:
-        return a & 0xFFFFFFFF
+    a_nan = (ea == 0xFF) and (fa != 0)
+    b_nan = (eb == 0xFF) and (fb != 0)
+    a_inf = (ea == 0xFF) and (fa == 0)
+    b_inf = (eb == 0xFF) and (fb == 0)
+    a_zero = ea == 0
+    b_zero = eb == 0
+    if a_nan or b_nan or (a_inf and b_inf and (sa != sb)):
+        return 0x7FC00000
+    if a_inf:
+        return (sa << 31) | (0xFF << 23)
+    if b_inf:
+        return (sb << 31) | (0xFF << 23)
+    if a_zero and b_zero:
+        return (sa & sb) << 31
+    if a_zero:
+        return (sb << 31) | (eb << 23) | fb
+    if b_zero:
+        return (sa << 31) | (ea << 23) | fa
     if ((ea << 23) | fa) >= ((eb << 23) | fb):
-        slarge, elarge, mlarge = sa, ea, (((1 if ea != 0 else 0) << 23) | fa) << 3
-        ssmall, esmall, msmall = sb, eb, (((1 if eb != 0 else 0) << 23) | fb) << 3
+        slarge, elarge, mlarge = sa, ea, ((1 << 23) | fa) << 3
+        ssmall, esmall, msmall = sb, eb, ((1 << 23) | fb) << 3
     else:
-        slarge, elarge, mlarge = sb, eb, (((1 if eb != 0 else 0) << 23) | fb) << 3
-        ssmall, esmall, msmall = sa, ea, (((1 if ea != 0 else 0) << 23) | fa) << 3
+        slarge, elarge, mlarge = sb, eb, ((1 << 23) | fb) << 3
+        ssmall, esmall, msmall = sa, ea, ((1 << 23) | fa) << 3
     sr = slarge
     shift = elarge - esmall
     msmall = 0 if shift >= 27 else (msmall >> shift)
@@ -105,6 +127,37 @@ def fp32_add_rtz(a: int, b: int) -> int:
     if exp_res <= 0:
         return sr << 31
     return (sr << 31) | ((exp_res & 0xFF) << 23) | ((msum >> 3) & 0x7FFFFF)
+
+
+
+def sat_omadd_u32(a: int, b: int, acc: int) -> int:
+    prod = s32(a) * s32(b)
+    total = s32(acc) + prod
+    if total > 0x7FFFFFFF:
+        return 0x7FFFFFFF
+    if total < -0x80000000:
+        return 0x80000000
+    return u32(total)
+
+
+def fp32_minmax_rtz(a: int, b: int, is_max: bool) -> int:
+    sa, ea, fa = _fp32_unpack(a)
+    sb, eb, fb = _fp32_unpack(b)
+    if (ea == 0xFF and fa != 0) or (eb == 0xFF and fb != 0):
+        return 0x7FC00000
+    if ea == 0 and eb == 0:
+        if is_max:
+            return 0 if (sa == 0 or sb == 0) else 0x80000000
+        return 0x80000000 if (sa == 1 or sb == 1) else 0
+    if sa != sb:
+        a_lt_b = (sa == 1)
+    elif sa == 0:
+        a_lt_b = ((ea << 23) | fa) < ((eb << 23) | fb)
+    else:
+        a_lt_b = ((ea << 23) | fa) > ((eb << 23) | fb)
+    choose_a = (not a_lt_b) if is_max else a_lt_b
+    return u32(a if choose_a else b)
+
 
 def u32(val: int) -> int:
     return val & 0xFFFFFFFF
@@ -288,6 +341,41 @@ class SimtGpuSimulator:
                         res[lane] = fp32_add_rtz(a, b)
                     elif mnem == "VFMUL":
                         res[lane] = fp32_mul_rtz(a, b)
+            w.regs[rd] = res
+
+        elif opcode == OP_CUSTOM2:
+            f7 = (inst >> 25) & 0x7F
+            a_vec = w.regs[rs1]
+            b_vec = w.regs[rs2]
+            res = list(w.regs[rd])
+            for lane in range(self.lanes):
+                if (cur_mask >> lane) & 1:
+                    a_val, b_val = a_vec[lane], b_vec[lane]
+                    if f7 == 0b0000010 and funct3 in (0, 1, 2, 3):
+                        res[lane] = u32({0: lane, 1: wid, 2: 0, 3: self.lanes}[funct3])
+                    elif f7 == 0b0000011:
+                        imm8 = sign_extend(((rs2 & 0x1F) << 3) | (funct3 & 0x7), 8)
+                        res[lane] = u32(imm8 if rs1 == 0 else (a_val + imm8))
+                    elif (f7, funct3) == (0b0000100, 0b000):
+                        res[lane] = u32(a_val << (b_val & 0x1F))
+                    elif (f7, funct3) == (0b0000100, 0b001):
+                        res[lane] = u32((a_val & 0xFFFFFFFF) >> (b_val & 0x1F))
+                    elif (f7, funct3) == (0b0000100, 0b010):
+                        res[lane] = u32(s32(a_val) >> (b_val & 0x1F))
+                    elif (f7, funct3) == (0b0000100, 0b011):
+                        res[lane] = 1 if a_val == b_val else 0
+                    elif (f7, funct3) == (0b0000100, 0b100):
+                        res[lane] = 1 if s32(a_val) < s32(b_val) else 0
+                    elif (f7, funct3) == (0b0000100, 0b101):
+                        res[lane] = 1 if s32(a_val) > s32(b_val) else 0
+                    elif (f7, funct3) == (0b0000101, 0b000):
+                        res[lane] = sat_omadd_u32(a_val, b_val, res[lane])
+                    elif (f7, funct3) == (0b0000101, 0b001):
+                        res[lane] = fp32_minmax_rtz(a_val, b_val, False)
+                    elif (f7, funct3) == (0b0000101, 0b010):
+                        res[lane] = fp32_minmax_rtz(a_val, b_val, True)
+                    else:
+                        raise ValueError(f"Unsupported instruction 0x{inst:08x} at PC 0x{cur_pc:08x}")
             w.regs[rd] = res
 
         elif opcode == OP_CUSTOM0 and funct3 in MEM_REV:

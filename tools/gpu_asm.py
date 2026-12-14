@@ -23,7 +23,16 @@ ALU_OPS = {
     "VMUL":  (0b0000000, 0b101),
     "VQMUL": (0b0000001, 0b000),
     "VFADD": (0b0000001, 0b001),
-    "VFMUL": (0b0000001, 0b010),
+    "VFMUL":    (0b0000001, 0b010),
+    "VSLL":     (0b0000100, 0b000),
+    "VSRL":     (0b0000100, 0b001),
+    "VSRA":     (0b0000100, 0b010),
+    "VCMPEQ":   (0b0000100, 0b011),
+    "VCMPLT":   (0b0000100, 0b100),
+    "VCMPGT":   (0b0000100, 0b101),
+    "SATOMADD": (0b0000101, 0b000),
+    "VFMIN":    (0b0000101, 0b001),
+    "VFMAX":    (0b0000101, 0b010),
 }
 ALU_REV = {v: k for k, v in ALU_OPS.items()}
 
@@ -183,6 +192,33 @@ def assemble(source: str, base_pc: int = 0) -> Tuple[List[int], Dict[str, int]]:
         try:
             if mnem == "NOP":
                 word = 0x00000000
+            elif mnem == "S2R":
+                if len(ops) != 2:
+                    raise ValueError("S2R expects 2 operands: vd, sreg (tid|warpid|ctaid|ntid)")
+                vd = parse_reg(ops[0])
+                sreg = ops[1].strip().lower().lstrip("%")
+                sreg_map = {"tid": 0, "tid.x": 0, "warpid": 1, "ctaid": 2, "ctaid.x": 2, "ntid": 3, "ntid.x": 3}
+                if sreg not in sreg_map:
+                    raise ValueError(f"Unknown special register '{ops[1]}'")
+                word = encode_r(0b0000010, 0, 0, sreg_map[sreg], vd, OP_CUSTOM2)
+            elif mnem == "VMOVI":
+                if len(ops) != 2:
+                    raise ValueError("VMOVI expects 2 operands: vd, imm8")
+                vd = parse_reg(ops[0])
+                imm8 = parse_int(ops[1])
+                if not (-128 <= imm8 <= 127):
+                    raise ValueError(f"imm8 out of range (-128..127): {imm8}")
+                u8 = imm8 & 0xFF
+                word = encode_r(0b0000011, (u8 >> 3) & 0x1F, 0, u8 & 0x7, vd, OP_CUSTOM2)
+            elif mnem == "VADDI":
+                if len(ops) != 3:
+                    raise ValueError("VADDI expects 3 operands: vd, vs1, imm8")
+                vd, vs1 = parse_reg(ops[0]), parse_reg(ops[1])
+                imm8 = parse_int(ops[2])
+                if not (-128 <= imm8 <= 127):
+                    raise ValueError(f"imm8 out of range (-128..127): {imm8}")
+                u8 = imm8 & 0xFF
+                word = encode_r(0b0000011, (u8 >> 3) & 0x1F, vs1, u8 & 0x7, vd, OP_CUSTOM2)
             elif mnem in ALU_OPS:
                 if len(ops) != 3:
                     raise ValueError(f"{mnem} expects 3 operands: vd, vs1, vs2")
@@ -242,6 +278,14 @@ def disassemble_word(word: int, pc: int = 0) -> str:
     funct7 = (word >> 25) & 0x7F
     if opcode == OP_CUSTOM2 and (funct7, funct3) in ALU_REV:
         return f"{ALU_REV[(funct7, funct3)]} v{rd}, v{rs1}, v{rs2}"
+    elif opcode == OP_CUSTOM2 and funct7 == 0b0000010 and funct3 in (0, 1, 2, 3):
+        names = {0: "tid", 1: "warpid", 2: "ctaid", 3: "ntid"}
+        return f"S2R v{rd}, {names[funct3]}"
+    elif opcode == OP_CUSTOM2 and funct7 == 0b0000011:
+        imm8 = sign_extend(((rs2 & 0x1F) << 3) | (funct3 & 0x7), 8)
+        if rs1 == 0:
+            return f"VMOVI v{rd}, {imm8}"
+        return f"VADDI v{rd}, v{rs1}, {imm8}"
     elif opcode == OP_CUSTOM0 and funct3 in MEM_REV:
         mnem = MEM_REV[funct3]
         if funct3 in (0b000, 0b010):

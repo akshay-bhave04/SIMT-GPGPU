@@ -143,3 +143,41 @@ class GpuRuntime:
             occupancy_pct=occupancy,
             mops_at_100mhz=mops,
         )
+
+# --- Step 1.1 & 1.2 Extended MMIO Telemetry & Canonical Metric Formulas ---
+EXT_PERF_MMIO = {
+    "stall_mem": 0x8000_0060,
+    "stall_scoreboard": 0x8000_0064,
+    "stall_barrier": 0x8000_0068,
+    "stall_bank": 0x8000_006C,
+    "instr_retired": 0x8000_0070,
+    "lane_ops_active": 0x8000_0074,
+}
+
+
+def compute_canonical_metrics(
+    cycles: int,
+    instr_retired: int,
+    lane_ops_active: int,
+    fp_lane_ops: int,
+    lanes: int = 8,
+    clock_mhz: float = 100.0,
+) -> dict:
+    """Canonical Step 1.2 formulas (HALT excluded from instr_retired and lane_ops_active)."""
+    c = max(1, int(cycles))
+    ipc = instr_retired / c
+    cpi = c / instr_retired if instr_retired > 0 else float("inf")
+    lane_util_pct = (100.0 * lane_ops_active / (instr_retired * lanes)) if instr_retired > 0 else 0.0
+    mflops = (fp_lane_ops / c) * clock_mhz
+    mops = (lane_ops_active / c) * clock_mhz
+    return {
+        "cycles": c,
+        "instr_retired": instr_retired,
+        "lane_ops_active": lane_ops_active,
+        "fp_lane_ops": fp_lane_ops,
+        "ipc": ipc,
+        "cpi": cpi,
+        "lane_util_pct": lane_util_pct,
+        "mflops": mflops,
+        "mops": mops,
+    }
