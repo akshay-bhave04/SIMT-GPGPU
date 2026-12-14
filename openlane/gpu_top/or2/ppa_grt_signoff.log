@@ -1,0 +1,171 @@
+OpenROAD 2.0-12381-g01bba3695 
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0222] Reading LEF file: /home/ak/.volare/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef
+[INFO ODB-0223]     Created 14 technology layers
+[INFO ODB-0224]     Created 25 technology vias
+[INFO ODB-0226] Finished LEF file:  /home/ak/.volare/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef
+[INFO ODB-0222] Reading LEF file: /home/ak/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/ak/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef at line 2.
+
+[INFO ODB-0225]     Created 437 library cells
+[INFO ODB-0226] Finished LEF file:  /home/ak/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
+[INFO ODB-0222] Reading LEF file: /home/ak/.volare/sky130A/libs.ref/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/ak/.volare/sky130A/libs.ref/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef
+[INFO ODB-0222] Reading LEF file: /home/ak/.volare/sky130A/libs.ref/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/ak/.volare/sky130A/libs.ref/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef
+[WARNING STA-0441] set_input_delay relative to a clock defined on the same port/pin not allowed.
+[WARNING GRT-0026] Missing route to pin processor/core/_1291_/X.
+[WARNING GRT-0026] Missing route to pin processor/reg_bank/WARP_RF\[1\].rf/_07181_/B.
+=== POST-GRT SETUP (MAX) ===
+Startpoint: schedule_enable (input port clocked by core_clock)
+Endpoint: processor/reg_bank/WARP_RF[1].rf/_08094_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock core_clock (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   4.000    4.000 v input external delay
+   0.213    4.213 v schedule_enable (in)
+   0.815    5.028 ^ scheduler/_47_/X (sky130_fd_sc_hd__lpflow_isobufsrc_1)
+   5.106   10.134 ^ scheduler/_48_/X (sky130_fd_sc_hd__a31o_4)
+   1.394   11.527 ^ processor/reg_bank/_0393_/X (sky130_fd_sc_hd__mux4_2)
+   0.325   11.852 v processor/core/valu/_097881_/Y (sky130_fd_sc_hd__clkinv_1)
+   0.424   12.276 v processor/core/valu/_076780_/X (sky130_fd_sc_hd__maj3_1)
+   0.359   12.634 v processor/core/valu/_076781_/X (sky130_fd_sc_hd__maj3_1)
+   0.363   12.997 v processor/core/valu/_076782_/X (sky130_fd_sc_hd__maj3_1)
+   0.364   13.361 v processor/core/valu/_076783_/X (sky130_fd_sc_hd__maj3_1)
+   0.241   13.603 v processor/core/valu/_076788_/X (sky130_fd_sc_hd__o221a_1)
+   0.164   13.767 ^ processor/core/valu/_076807_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.097   13.864 v processor/core/valu/_076826_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.356   14.220 v processor/core/valu/_076857_/X (sky130_fd_sc_hd__o31a_1)
+   0.222   14.442 ^ processor/core/valu/_076875_/Y (sky130_fd_sc_hd__o2111ai_1)
+   0.109   14.551 v processor/core/valu/_076885_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.238   14.789 v processor/core/valu/_076888_/X (sky130_fd_sc_hd__o21a_1)
+   3.623   18.412 ^ processor/core/valu/_076892_/Y (sky130_fd_sc_hd__nor2_1)
+   0.969   19.381 v processor/core/valu/_076894_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.405   19.786 ^ processor/core/valu/_076895_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.205   19.992 v processor/core/valu/_076907_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.252   20.243 ^ processor/core/valu/_076911_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.154   20.397 v processor/core/valu/_076917_/Y (sky130_fd_sc_hd__o21ai_0)
+   1.394   21.792 ^ processor/core/valu/_076934_/Y (sky130_fd_sc_hd__a22oi_1)
+   0.256   22.048 v processor/core/valu/_076954_/Y (sky130_fd_sc_hd__nor3_1)
+   0.303   22.351 ^ processor/core/valu/_077044_/Y (sky130_fd_sc_hd__mux2i_1)
+   0.145   22.496 v processor/core/valu/_077079_/Y (sky130_fd_sc_hd__mux2i_1)
+   0.575   23.071 v processor/core/valu/_077080_/X (sky130_fd_sc_hd__mux2_1)
+   0.323   23.394 v processor/core/valu/_077086_/X (sky130_fd_sc_hd__a32o_1)
+   0.397   23.791 ^ processor/core/valu/_077088_/Y (sky130_fd_sc_hd__o41ai_1)
+   0.287   24.078 ^ processor/core/valu/_077089_/X (sky130_fd_sc_hd__xor2_1)
+   0.249   24.327 ^ processor/core/valu/_077096_/X (sky130_fd_sc_hd__xor2_1)
+   0.150   24.477 v processor/core/valu/_077097_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.408   24.885 v processor/core/valu/_077115_/X (sky130_fd_sc_hd__maj3_1)
+   0.407   25.292 v processor/core/valu/_077161_/X (sky130_fd_sc_hd__maj3_1)
+   0.410   25.702 v processor/core/valu/_077163_/X (sky130_fd_sc_hd__maj3_1)
+   0.410   26.112 v processor/core/valu/_077165_/X (sky130_fd_sc_hd__maj3_1)
+   0.410   26.523 v processor/core/valu/_077198_/X (sky130_fd_sc_hd__maj3_1)
+   0.404   26.927 v processor/core/valu/_077199_/X (sky130_fd_sc_hd__maj3_1)
+   0.409   27.336 v processor/core/valu/_077201_/X (sky130_fd_sc_hd__maj3_1)
+   0.407   27.742 v processor/core/valu/_077202_/X (sky130_fd_sc_hd__maj3_1)
+   0.395   28.138 v processor/core/valu/_077214_/X (sky130_fd_sc_hd__maj3_1)
+   0.406   28.543 v processor/core/valu/_077242_/X (sky130_fd_sc_hd__maj3_1)
+   0.405   28.948 v processor/core/valu/_077243_/X (sky130_fd_sc_hd__maj3_1)
+   0.406   29.355 v processor/core/valu/_077244_/X (sky130_fd_sc_hd__maj3_1)
+   0.407   29.762 v processor/core/valu/_077245_/X (sky130_fd_sc_hd__maj3_1)
+   0.403   30.164 v processor/core/valu/_077264_/X (sky130_fd_sc_hd__maj3_1)
+   0.407   30.572 v processor/core/valu/_077266_/X (sky130_fd_sc_hd__maj3_1)
+   0.412   30.984 v processor/core/valu/_077267_/X (sky130_fd_sc_hd__maj3_1)
+   0.230   31.215 ^ processor/core/valu/_077295_/Y (sky130_fd_sc_hd__o211ai_1)
+   0.168   31.383 v processor/core/valu/_077297_/Y (sky130_fd_sc_hd__a31oi_1)
+   0.419   31.802 v processor/core/valu/_077298_/X (sky130_fd_sc_hd__maj3_1)
+   0.403   32.205 v processor/core/valu/_077304_/X (sky130_fd_sc_hd__maj3_1)
+   0.281   32.486 v processor/core/valu/_077305_/X (sky130_fd_sc_hd__xnor3_1)
+   0.669   33.154 ^ processor/core/valu/_077313_/Y (sky130_fd_sc_hd__nor4b_1)
+   0.336   33.491 v processor/core/valu/_077318_/Y (sky130_fd_sc_hd__nand4b_1)
+   0.812   34.303 ^ processor/core/valu/_077324_/Y (sky130_fd_sc_hd__nor4_1)
+   0.360   34.664 v processor/core/valu/_077336_/Y (sky130_fd_sc_hd__nand4_1)
+   0.724   35.387 ^ processor/core/valu/_077342_/Y (sky130_fd_sc_hd__nor4_1)
+   0.169   35.556 v processor/core/valu/_077353_/Y (sky130_fd_sc_hd__nand3_1)
+   1.978   37.534 ^ processor/core/valu/_077378_/Y (sky130_fd_sc_hd__a22oi_1)
+   0.513   38.047 v processor/core/valu/_077397_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.471   38.518 ^ processor/core/valu/_077399_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.197   38.715 v processor/core/valu/_077401_/Y (sky130_fd_sc_hd__o311ai_0)
+   0.266   38.982 v processor/core/valu/_077402_/X (sky130_fd_sc_hd__and3_1)
+   0.308   39.290 ^ processor/core/valu/_077413_/Y (sky130_fd_sc_hd__nor4_1)
+   0.783   40.073 ^ processor/core/valu/_077414_/X (sky130_fd_sc_hd__o21a_1)
+   0.248   40.321 v processor/core/valu/_081173_/Y (sky130_fd_sc_hd__o31ai_1)
+   0.233   40.554 ^ processor/core/valu/_081176_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.477   41.030 v processor/core/valu/_081298_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.514   41.544 v processor/core/lane_mask/_110_/X (sky130_fd_sc_hd__mux2_1)
+   0.278   41.822 v processor/core/_0147_/X (sky130_fd_sc_hd__mux2_1)
+   0.683   42.505 v processor/_0896_/X (sky130_fd_sc_hd__a221o_1)
+   0.516   43.021 v processor/reg_bank/WARP_RF[1].rf/_06039_/X (sky130_fd_sc_hd__mux2_1)
+   0.000   43.021 v processor/reg_bank/WARP_RF[1].rf/_08094_/D (sky130_fd_sc_hd__dfxtp_1)
+           43.021   data arrival time
+
+  34.000   34.000   clock core_clock (rise edge)
+   0.000   34.000   clock network delay (ideal)
+  -0.250   33.750   clock uncertainty
+   0.000   33.750   clock reconvergence pessimism
+           33.750 ^ processor/reg_bank/WARP_RF[1].rf/_08094_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.147   33.603   library setup time
+           33.603   data required time
+-----------------------------------------------------------
+           33.603   data required time
+          -43.021   data arrival time
+-----------------------------------------------------------
+           -9.418   slack (VIOLATED)
+
+
+=== POST-GRT HOLD (MIN) ===
+Startpoint: processor/smem_unit/_246628_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: processor/smem_unit/_246628_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock core_clock (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ processor/smem_unit/_246628_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.297    0.297 ^ processor/smem_unit/_246628_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.044    0.341 v processor/smem_unit/_175990_/Y (sky130_fd_sc_hd__nand2_1)
+   0.053    0.394 ^ processor/smem_unit/_175991_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.000    0.394 ^ processor/smem_unit/_246628_/D (sky130_fd_sc_hd__dfxtp_1)
+            0.394   data arrival time
+
+   0.000    0.000   clock core_clock (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.250    0.250   clock uncertainty
+   0.000    0.250   clock reconvergence pessimism
+            0.250 ^ processor/smem_unit/_246628_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.039    0.211   library hold time
+            0.211   data required time
+-----------------------------------------------------------
+            0.211   data required time
+           -0.394   data arrival time
+-----------------------------------------------------------
+            0.183   slack (MET)
+
+
+=== DESIGN AREA & UTILIZATION ===
+Design area 3148738 u^2 45% utilization.
+=== POWER ESTIMATE ===
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential            5.830e-02  4.198e-03  3.621e-07  6.250e-02  26.3%
+Combinational         6.002e-02  7.949e-02  4.139e-07  1.395e-01  58.8%
+Clock                 1.657e-02  1.425e-02  4.726e-08  3.082e-02  13.0%
+Macro                 4.377e-03  0.000e+00  8.994e-05  4.467e-03   1.9%
+Pad                   0.000e+00  0.000e+00  0.000e+00  0.000e+00   0.0%
+----------------------------------------------------------------
+Total                 1.394e-01  9.793e-02  9.060e-05  2.374e-01 100.0%
+                          58.7%      41.3%       0.0%
