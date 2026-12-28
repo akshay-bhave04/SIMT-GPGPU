@@ -4,3 +4,20 @@ __pycache__/
 *.pyc
 *.odb
 *.bak
+# Build & simulation artifacts
+obj_dir/
+smoke_test/obj_dir/
+__pycache__/
+*.pyc
+*.bak
+*.vcd
+
+# Logs, synthesized netlists & scratch files
+*.log
+*.nl.v
+*.odb
+project_context.txt
+build.log
+synth_vector_processor.v
+0
+=0
