@@ -326,6 +326,7 @@ perf_counters #(.LANES(LANES)) u_perf (
     .smem_conflict_count(perf_smem_conflicts)
 );
 
+`ifndef SYNTHESIS
 always @(posedge clk) begin
     if (effective_start && !processor_stall)
         $display(
@@ -338,5 +339,7 @@ always @(posedge clk) begin
             processor_warp_halt
         );
 end
+
+`endif
 
 endmodule
