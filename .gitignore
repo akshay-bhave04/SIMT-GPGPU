@@ -2,3 +2,5 @@ obj_dir/
 *.vcd
 __pycache__/
 *.pyc
+*.odb
+*.bak

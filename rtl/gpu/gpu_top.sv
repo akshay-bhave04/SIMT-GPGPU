@@ -341,6 +341,7 @@ perf_counters #(.LANES(LANES)) u_perf (
     .lane_ops_active_cnt(perf_lane_ops_active)
 );
 
+`ifndef SYNTHESIS
 always @(posedge clk) begin
     if (effective_start && !processor_stall)
         $display(
@@ -353,5 +354,7 @@ always @(posedge clk) begin
             processor_warp_halt
         );
 end
+
+`endif
 
 endmodule
